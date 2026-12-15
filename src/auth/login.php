@@ -1,28 +1,105 @@
 <?php
+session_start();
+
+// Connect to consultsync_db
+require_once __DIR__ . "/../config/db.php";
+// LOGIN FORM VARIABLES
 $message = "";
 $isError = false;
 $idError = false;
 $pwError = false;
+
 $role = "student";
 $userId = "";
-
+// PROCESS LOGIN FORM
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $role = ($_POST["role"] ?? "student") === "lecturer" ? "lecturer" : "student";
+
+    // Get selected role, ID and password
+    $role = $_POST["role"] ?? "student";
+
+    // Only allow student or lecturer
+    if (!in_array($role, ["student", "lecturer"], true)) {
+        $role = "student";
+    }
+
     $userId = trim($_POST["user_id"] ?? "");
     $password = $_POST["password"] ?? "";
 
+
+    // CHECK EMPTY FIELDS
+
     if ($userId === "" || $password === "") {
+
         $message = "Please enter your ID and password.";
         $isError = true;
+
         $idError = ($userId === "");
         $pwError = ($password === "");
+
     } else {
-        $message = "Login form submitted. Database authentication is not connected yet.";
+
+        // FIND USER IN DATABASE
+
+        $sql = "SELECT user_id, university_id, full_name, password, role
+                FROM users
+                WHERE university_id = :university_id
+                LIMIT 1";
+
+        $stmt = $conn->prepare($sql);
+
+        $stmt->execute([
+            ":university_id" => $userId
+        ]);
+
+        $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+
+        // VERIFY PASSWORD AND ROLE
+
+        if (
+            $user &&
+            password_verify($password, $user["password"]) &&
+            $user["role"] === $role
+        ) {
+
+            // Create a new session ID after successful login
+            session_regenerate_id(true);
+
+            // Save logged-in user's information in the session
+            $_SESSION["user_id"] = $user["user_id"];
+            $_SESSION["university_id"] = $user["university_id"];
+            $_SESSION["name"] = $user["full_name"];
+            $_SESSION["role"] = $user["role"];
+
+
+            // REDIRECT BASED ON USER ROLE
+
+            if ($user["role"] === "student") {
+
+                header("Location: ../student/dashboard.php");
+                exit;
+
+            } else {
+
+                header("Location: ../lecturer/dashboard.php");
+                exit;
+
+            }
+
+        } else {
+
+            // Incorrect ID, password or selected role
+            $message = "Invalid ID or password, or incorrect account role.";
+            $isError = true;
+
+        }
     }
 }
-
+// RESTORE SELECTED ROLE AFTER FORM SUBMISSION
 $isLecturer = ($role === "lecturer");
+
 ?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>

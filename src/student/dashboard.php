@@ -1,17 +1,17 @@
 <?php
-// ==================================================
-// 1. PAGE DATA
-// ==================================================
+session_start();
 
-// Temporary user information (replace with session data after login)
-$userName = "Student Name";
-$userId = "A00000";
+// Only allow logged-in students
+if (!isset($_SESSION["user_id"]) || $_SESSION["role"] !== "student") {
+    header("Location: ../auth/login.php");
+    exit;
+}
 
-// Current page controls which navigation link is highlighted
-// Options: dashboard | slots | requests | notifications
+// Get logged-in student's information
+$userName = $_SESSION["name"];
+$userId = $_SESSION["university_id"];
+
 $currentPage = "dashboard";
-
-// Number of unread notifications
 $unreadNotifications = 0;
 ?>
 
