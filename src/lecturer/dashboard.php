@@ -18,7 +18,7 @@ $unreadNotifications = 0;
 
 <head>
     <!-- ==================================================
-         2. PAGE SETTINGS
+         PAGE SETTINGS
     ================================================== -->
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -30,18 +30,18 @@ $unreadNotifications = 0;
 <body>
 
 <!-- ==================================================
-     6. MAIN APP CONTAINER
+     MAIN APP CONTAINER
 ================================================== -->
 
 <div class="app">
 
 
     <!-- ==================================================
-         7. LEFT SIDEBAR
+         //--------LEFT SIDEBAR---------------
     ================================================== -->
     <?php include __DIR__ . "/../includes/lecturer_sidebar.php"; ?>
     <!-- ==================================================
-         8. RIGHT SIDE / MAIN CONTENT
+         RIGHT SIDE / MAIN CONTENT
     ================================================== -->
 
     <main class="main">
@@ -55,7 +55,7 @@ $unreadNotifications = 0;
 
 
 <!-- ==================================================
-     9. JAVASCRIPT
+     JAVASCRIPT
 ================================================== -->
 
 <script>
