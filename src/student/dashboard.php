@@ -391,7 +391,7 @@ $unreadNotifications = 0;
 
         <!-- ---------- 7.4 LOGOUT ---------- -->
 
-        <a href="login.php" class="logout">
+        <a href="../auth/logout.php" class="logout">
             Log out
         </a>
 
