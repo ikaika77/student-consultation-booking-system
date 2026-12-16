@@ -1,0 +1,155 @@
+
+
+        /* ==================================================
+           NOTIFICATIONS PAGE
+        ================================================== */
+
+
+        /* ---------- PAGE HEADER ---------- */
+
+        .page-header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .page-title {
+            margin: 0;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            line-height: 1.1;
+        }
+
+        .page-sub {
+            margin: 6px 0 0;
+            font-size: 14px;
+            color: #7C7A99;
+        }
+
+        /* "Mark all as read" button */
+        .btn-outline {
+            min-height: 40px;
+            padding: 0 22px;
+
+            background: #fff;
+            color: #6B5BD2;
+            border: 2px solid #1E1B4B;
+            border-radius: 999px;
+            box-shadow: 2px 2px 0 #1E1B4B;
+
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .btn-outline:hover {
+            background: #F4F0FF;
+        }
+
+
+        /* ---------- NOTIFICATION LIST ---------- */
+
+        .notif-list {
+            min-height: 420px;
+            overflow: hidden;
+
+            background: #fff;
+            border: 2px solid #1E1B4B;
+            border-radius: 16px;
+            box-shadow: 4px 4px 0 #1E1B4B;
+        }
+
+        /* Message shown when there are no notifications */
+        .notif-empty {
+            padding: 48px 20px;
+            text-align: center;
+            color: #7C7A99;
+            font-size: 15px;
+        }
+
+
+        /* ---------- NOTIFICATION CARD (used later) ---------- */
+
+        .notif {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-height: 78px;
+            padding: 16px 20px 28px;
+
+            background: #fff;
+            border-bottom: 2px solid #1E1B4B;
+        }
+
+        /* Unread notification */
+        .notif.unread {
+            background: #FAF3FF;
+        }
+
+        .notif:last-child {
+            border-bottom: none;
+        }
+
+        /* Round icon on the left */
+        .notif-icon {
+            width: 30px;
+            height: 30px;
+            flex: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+
+            color: #fff;
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .notif-icon.approved  { background: #4CC36B; }
+        .notif-icon.rejected  { background: #FF5A5F; }
+        .notif-icon.submitted { background: #FF9F43; }
+
+        .notif-title {
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        /* "New" label */
+        .tag-new {
+            padding: 1px 10px;
+            border-radius: 999px;
+
+            background: #FF4F9A;
+            color: #fff;
+
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        /* "View" link at top right */
+        .notif-view {
+            position: absolute;
+            top: 10px;
+            right: 20px;
+
+            color: #6B5BD2;
+            font-size: 13px;
+            font-weight: 800;
+            text-decoration: underline;
+        }
+
+        /* Time at bottom right */
+        .notif-time {
+            position: absolute;
+            right: 20px;
+            bottom: 8px;
+
+            font-size: 12px;
+            color: #7C7A99;
+        }
