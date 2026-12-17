@@ -1,0 +1,304 @@
+/* ==================================================
+           STUDENT REQUESTS PAGE (LECTURER)
+        ================================================== */
+
+        .page-title {
+            margin: 0;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            line-height: 1.1;
+        }
+
+        .page-sub {
+            margin: 6px 0 18px;
+            font-size: 14px;
+            color: #7C7A99;
+        }
+
+
+        /* ---------- MESSAGE AFTER APPROVE / REJECT ---------- */
+
+        .flash {
+            margin-bottom: 16px;
+            padding: 10px 16px;
+
+            border: 2px solid #1E1B4B;
+            border-radius: 12px;
+
+            font-weight: 700;
+        }
+
+        .flash.success { background: #CFF5E7; }
+        .flash.error   { background: #FFD3D3; }
+
+
+        /* ---------- FILTER BUTTONS ---------- */
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .pill {
+            padding: 7px 18px;
+
+            background: #fff;
+            color: #1E1B4B;
+            border: 2px solid #1E1B4B;
+            border-radius: 999px;
+
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .pill:hover {
+            background: #F4F0FF;
+        }
+
+        /* Selected filter */
+        .pill.active {
+            background: #8B80F0;
+            color: #fff;
+        }
+
+
+        /* ---------- REQUEST CARD ---------- */
+
+        .req-card {
+            margin-bottom: 18px;
+            padding: 16px 20px 18px;
+
+            background: #fff;
+            border: 2px solid #1E1B4B;
+            border-radius: 16px;
+            box-shadow: 4px 4px 0 #1E1B4B;
+        }
+
+        .req-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .req-title {
+            margin: 0 0 10px;
+            font-size: 17px;
+            font-weight: 800;
+            text-decoration: underline;
+        }
+
+
+        /* ---------- STATUS BADGE ---------- */
+
+        .status {
+            padding: 4px 22px;
+            border-radius: 999px;
+
+            color: #fff;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .status.pending   { background: #F5B27A; }
+        .status.approved  { background: #4CC36B; }
+        .status.rejected  { background: #FF6B6B; }
+        .status.cancelled { background: #9A98B3; }
+        .status.completed { background: #8B80F0; }
+
+
+        /* ---------- STUDENT ---------- */
+
+        .student {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .student-avatar {
+            width: 34px;
+            height: 34px;
+            flex: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+
+            background: #1E1B4B;
+            color: #fff;
+            font-weight: 800;
+        }
+
+        .student-name {
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .student-id {
+            font-size: 11px;
+            color: #9A98B3;
+        }
+
+
+        /* ---------- DATE, TIME, TYPE AND PLACE ---------- */
+
+        .req-meta {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 12px;
+            font-size: 13px;
+        }
+
+        .meta-time {
+            font-size: 11px;
+            color: #9A98B3;
+        }
+
+        .type-pill {
+            padding: 1px 14px;
+
+            color: #6B5BD2;
+            border: 1.5px solid #8B80F0;
+            border-radius: 8px;
+
+            font-size: 11px;
+        }
+
+        .meta-place.link {
+            color: #6B5BD2;
+            text-decoration: underline;
+        }
+
+
+        /* ---------- STUDENT'S PURPOSE ---------- */
+
+        .desc-box {
+            margin-bottom: 14px;
+            padding: 10px 14px;
+
+            background: #FFD6D6;
+            border: 1.5px solid #1E1B4B;
+            border-radius: 10px;
+        }
+
+        .desc-label {
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .desc-text {
+            margin-top: 4px;
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+
+        /* ---------- APPROVE / REJECT BUTTONS ---------- */
+
+        .req-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-approve,
+        .btn-reject,
+        .btn-confirm,
+        .btn-cancel {
+            min-height: 36px;
+            padding: 0 26px;
+
+            border: 2px solid #1E1B4B;
+            border-radius: 10px;
+            box-shadow: 2px 2px 0 #1E1B4B;
+
+            color: #1E1B4B;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .btn-approve { background: #8FE3A8; }
+        .btn-reject  { background: #FF9C9C; }
+        .btn-cancel  { background: #fff; }
+
+        .btn-approve:hover,
+        .btn-reject:hover,
+        .btn-confirm:hover,
+        .btn-cancel:hover {
+            filter: brightness(0.95);
+        }
+
+
+        /* ---------- REMARK FORM ---------- */
+
+        .action-panel {
+            margin-top: 14px;
+            padding: 12px 14px;
+
+            background: #FAF8FF;
+            border: 2px dashed #1E1B4B;
+            border-radius: 12px;
+        }
+
+        .action-panel[hidden] {
+            display: none;
+        }
+
+        .panel-label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .action-panel textarea {
+            width: 100%;
+            padding: 8px 10px;
+            resize: vertical;
+
+            border: 2px solid #1E1B4B;
+            border-radius: 10px;
+
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        .panel-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .action-panel.is-approve .btn-confirm { background: #8FE3A8; }
+        .action-panel.is-reject  .btn-confirm { background: #FF9C9C; }
+
+
+        /* ---------- NOTE ON FINISHED REQUESTS ---------- */
+
+        .lecturer-note {
+            margin: 0;
+            font-size: 13px;
+            color: #4B4876;
+        }
+
+
+        /* ---------- NO REQUESTS ---------- */
+
+        .empty-box {
+            padding: 48px 20px;
+
+            background: #fff;
+            border: 2px solid #1E1B4B;
+            border-radius: 16px;
+            box-shadow: 4px 4px 0 #1E1B4B;
+
+            text-align: center;
+            color: #7C7A99;
+        }

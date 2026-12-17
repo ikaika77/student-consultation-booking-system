@@ -1,0 +1,213 @@
+/* ==================================================
+   UPCOMING CONSULTATIONS PAGE (LECTURER)
+================================================== */
+
+.page-title {
+    margin: 0;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.1;
+    color: #1E1B4B;
+}
+
+.page-sub {
+    margin: 6px 0 20px;
+    font-size: 14px;
+    color: #7C7A99;
+}
+
+
+/* ---------- FLASH MESSAGE ---------- */
+
+.flash {
+    margin-bottom: 16px;
+    padding: 10px 16px;
+    border: 2px solid #1E1B4B;
+    border-radius: 12px;
+    font-weight: 700;
+}
+
+.flash.success { background: #CFF5E7; color: #14432D; }
+.flash.error   { background: #FFD3D3; color: #5C1919; }
+
+
+/* ---------- DATE / TO DO GROUP PILLS ---------- */
+
+.group-section {
+    margin-bottom: 24px;
+}
+
+.group-header {
+    margin-bottom: 12px;
+}
+
+.group-pill {
+    display: inline-block;
+    padding: 5px 16px;
+    background: #141326;
+    color: #fff;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+}
+
+
+/* ---------- CONSULTATION CARD ---------- */
+
+.consult-card {
+    margin-bottom: 14px;
+    padding: 16px 20px;
+    background: #fff;
+    border: 1.5px solid #D8D6E8;
+    border-radius: 14px;
+}
+
+.consult-main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+}
+
+.consult-schedule {
+    min-width: 110px;
+}
+
+.consult-day {
+    font-size: 15px;
+    font-weight: 800;
+    color: #7C6CE6;
+}
+
+.consult-time {
+    margin-top: 3px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #9A98B3;
+}
+
+.consult-info {
+    flex: 1 1 240px;
+}
+
+.consult-student {
+    font-size: 15px;
+    font-weight: 800;
+    color: #1E1B4B;
+}
+
+.consult-sub {
+    margin-top: 2px;
+    font-size: 12px;
+    color: #8E8CA8;
+}
+
+.consult-type-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 7px;
+}
+
+.type-badge {
+    display: inline-block;
+    padding: 2px 12px;
+    color: #6B5BD2;
+    border: 1.5px solid #9B8FF2;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    background: #FAF9FF;
+}
+
+.consult-matric {
+    font-size: 11px;
+    color: #8E8CA8;
+}
+
+.consult-place {
+    margin-top: 6px;
+    font-size: 12px;
+    color: #7C7A99;
+}
+
+.consult-place a {
+    color: #6B5BD2;
+    text-decoration: underline;
+    word-break: break-all;
+}
+
+
+/* ---------- STATUS & ACTION BUTTON ---------- */
+
+.consult-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.status-pill {
+    padding: 5px 18px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #fff;
+}
+
+.status-pill.approved {
+    background: #63CF82;
+}
+
+.complete-form {
+    margin: 0;
+}
+
+.btn-complete {
+    min-height: 36px;
+    padding: 0 20px;
+    background: #8D82F2;
+    color: #fff;
+    border: 2px solid #1E1B4B;
+    border-radius: 10px;
+    box-shadow: 2px 2px 0 #1E1B4B;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn-complete:hover {
+    filter: brightness(0.95);
+}
+
+
+/* ---------- PASSED SESSION NOTICE ---------- */
+
+.passed-notice {
+    margin-top: 12px;
+    padding: 9px 14px;
+    background: #F6E2A6;
+    border: 1px solid #DFC372;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #4A3E18;
+}
+
+
+/* ---------- EMPTY STATE ---------- */
+
+.empty-box {
+    padding: 48px 20px;
+    background: #fff;
+    border: 2px solid #1E1B4B;
+    border-radius: 16px;
+    box-shadow: 4px 4px 0 #1E1B4B;
+    text-align: center;
+    color: #7C7A99;
+}
