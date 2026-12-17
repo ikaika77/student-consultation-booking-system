@@ -17,7 +17,6 @@ $userId     = $_SESSION["university_id"] ?? "";
 
 $currentPage = "requests";
 
-
 // Slot status after a request is approved / rejected
 const SLOT_WHEN_APPROVED = "Booked";
 const SLOT_WHEN_REJECTED = "Available";
