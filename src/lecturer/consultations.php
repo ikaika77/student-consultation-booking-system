@@ -7,7 +7,7 @@ if (!isset($_SESSION["user_id"]) || $_SESSION["role"] !== "lecturer") {
     exit;
 }
 
-// Database connection (config/db.php gives $conn as PDO)
+// Database connection 
 require_once __DIR__ . "/../config/db.php";
 
 // Get logged-in lecturer's information
@@ -17,7 +17,10 @@ $userId     = $_SESSION["university_id"] ?? "";
 
 $currentPage = "consultations";
 
-/* ---------- DATABASE HELPER  ---------- */
+
+/* ==================================================
+   DATABASE HELPER
+================================================== */
 
 function getPdoConnection()
 {
@@ -85,9 +88,8 @@ if (empty($_SESSION["csrf"])) {
     $_SESSION["csrf"] = bin2hex(random_bytes(16));
 }
 
-
 /* ==================================================
-   HANDLE MARK AS COMPLETED 
+   HANDLE MARK AS COMPLETED
 ================================================== */
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
@@ -105,11 +107,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     } else {
 
-        // Ensure the request belongs to this lecturer and is currently Approved
         $found = dbQuery(
             "SELECT r.request_id, r.student_id, r.slot_id, r.topic, r.purpose, s.slot_date, s.start_time
              FROM ConsultationRequests r
-             JOIN ConsultationSlots s ON s.slot_id = r.slot_id
+             JOIN consultation_slots s ON s.slot_id = r.slot_id
              WHERE r.request_id = ?
                AND s.lecturer_id = ?
                AND UPPER(r.status) = 'APPROVED'",
@@ -132,13 +133,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
             if ($changed > 0) {
 
-                // Update slot status to Completed as well
+                // consultation_slots 'available' or 'booked'
                 dbExec(
-                    "UPDATE ConsultationSlots SET status = 'Completed' WHERE slot_id = ?",
+                    "UPDATE consultation_slots SET status = 'available' WHERE slot_id = ?",
                     [$req["slot_id"]]
                 );
 
-                // Notify the student
                 $label   = !empty($req["topic"]) ? $req["topic"] : $req["purpose"];
                 $message = "Your consultation \"" . $label . "\" on "
                          . date("d M Y", strtotime($req["slot_date"]))
@@ -168,7 +168,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     exit;
 }
 
-
 /* ==================================================
    LOAD APPROVED UPCOMING CONSULTATIONS 
 ================================================== */
@@ -181,9 +180,9 @@ $rows = dbQuery(
             u.full_name AS student_name,
             COALESCE(st.matric_no, u.university_id) AS matric_no,
             s.slot_date, s.start_time, s.end_time,
-            s.type AS slot_type, s.location, s.meeting_link
+            s.consultation_type AS slot_type, s.location, s.meeting_link
      FROM ConsultationRequests r
-     JOIN ConsultationSlots s ON s.slot_id = r.slot_id
+     JOIN consultation_slots s ON s.slot_id = r.slot_id
      JOIN users u ON u.user_id = r.student_id
      LEFT JOIN Students st ON st.user_id = r.student_id
      WHERE s.lecturer_id = ?
@@ -197,7 +196,6 @@ $todoItems  = [];
 $dateGroups = [];
 
 foreach ($rows as $row) {
-    // Check if the session time has passed
     $endDateTime = strtotime($row["slot_date"] . " " . $row["end_time"]);
     $hasPassed   = ($endDateTime !== false && $endDateTime < $nowTs);
 
@@ -217,13 +215,12 @@ foreach ($rows as $row) {
     }
 }
 
-// Sidebar counts / badges (for Student requests & Notifications)
 $pendingRequestsCount = 0;
 try {
     $pRows = dbQuery(
         "SELECT COUNT(*) AS total
          FROM ConsultationRequests r
-         JOIN ConsultationSlots s ON s.slot_id = r.slot_id
+         JOIN consultation_slots s ON s.slot_id = r.slot_id
          WHERE s.lecturer_id = ? AND UPPER(r.status) = 'PENDING'",
         [$lecturerId]
     );
@@ -243,7 +240,6 @@ try {
     $unreadNotifications = 0;
 }
 
-// Helper to render a single consultation card
 function renderConsultationCard(array $item, string $csrfToken): void
 {
     $requestId = (int)$item["request_id"];
@@ -260,13 +256,11 @@ function renderConsultationCard(array $item, string $csrfToken): void
     ?>
     <article class="consult-card">
         <div class="consult-main">
-            <!-- Left: Date & time -->
             <div class="consult-schedule">
                 <div class="consult-day"><?= e($shortDate) ?></div>
                 <div class="consult-time"><?= e($timeRange) ?></div>
             </div>
 
-            <!-- Middle: Student & session info -->
             <div class="consult-info">
                 <div class="consult-student"><?= e($item["student_name"] ?? "Student") ?></div>
                 <div class="consult-sub"><?= e($subLine) ?></div>
@@ -289,7 +283,6 @@ function renderConsultationCard(array $item, string $csrfToken): void
                 <?php endif; ?>
             </div>
 
-            <!-- Right: Status badge & Mark as completed action -->
             <div class="consult-actions">
                 <span class="status-pill approved"><?= e($status) ?></span>
 
@@ -326,10 +319,8 @@ function renderConsultationCard(array $item, string $csrfToken): void
 
 <div class="app">
 
-    <!-- LEFT SIDEBAR -->
     <?php include __DIR__ . "/../includes/lecturer_sidebar.php"; ?>
 
-    <!-- MAIN CONTENT -->
     <main class="main">
 
         <h1 class="page-title">Upcoming consultations</h1>
@@ -347,7 +338,6 @@ function renderConsultationCard(array $item, string $csrfToken): void
 
         <?php else: ?>
 
-            <!-- TO DO SECTION (Past approved sessions awaiting completion) -->
             <?php if ($todoItems): ?>
                 <section class="group-section" aria-label="To do consultations">
                     <div class="group-header">
@@ -360,7 +350,6 @@ function renderConsultationCard(array $item, string $csrfToken): void
                 </section>
             <?php endif; ?>
 
-            <!-- DATE-GROUPED UPCOMING SESSIONS -->
             <?php foreach ($dateGroups as $group): ?>
                 <section class="group-section" aria-label="<?= e($group["label"]) ?>">
                     <div class="group-header">

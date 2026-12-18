@@ -7,7 +7,7 @@ if (!isset($_SESSION["user_id"]) || $_SESSION["role"] !== "lecturer") {
     exit;
 }
 
-// Database connection 
+// Database connection
 require_once __DIR__ . "/../config/db.php";
 
 // Get logged-in lecturer's information
@@ -17,11 +17,9 @@ $userId     = $_SESSION["university_id"] ?? "";
 
 $currentPage = "requests";
 
-// Slot status after a request is approved / rejected
-const SLOT_WHEN_APPROVED = "Booked";
-const SLOT_WHEN_REJECTED = "Available";
+const SLOT_WHEN_APPROVED = "booked";
+const SLOT_WHEN_REJECTED = "available";
 
-// Filter buttons
 $filters = [
     "all"       => null,
     "pending"   => "Pending",
@@ -49,7 +47,6 @@ function getPdoConnection()
     return null;
 }
 
-// Run a SELECT and return all rows
 function dbQuery(string $sql, array $params = []): array
 {
     global $conn;
@@ -70,7 +67,6 @@ function dbQuery(string $sql, array $params = []): array
     return $result ? $result->fetch_all(MYSQLI_ASSOC) : [];
 }
 
-// Run an INSERT / UPDATE and return how many rows changed
 function dbExec(string $sql, array $params = []): int
 {
     global $conn;
@@ -90,7 +86,6 @@ function dbExec(string $sql, array $params = []): int
     return $stmt->affected_rows;
 }
 
-// Short way to safely print text in HTML
 function e($text): string
 {
     return htmlspecialchars((string)$text, ENT_QUOTES, "UTF-8");
@@ -98,7 +93,7 @@ function e($text): string
 
 
 /* ==================================================
-   SECURITY TOKEN (protects the Approve / Reject forms)
+   SECURITY TOKEN
 ================================================== */
 
 if (empty($_SESSION["csrf"])) {
@@ -135,11 +130,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     } else {
 
-        // Make sure this request belongs to this lecturer and is still pending
         $found = dbQuery(
             "SELECT r.*
              FROM ConsultationRequests r
-             JOIN ConsultationSlots s ON s.slot_id = r.slot_id
+             JOIN consultation_slots s ON s.slot_id = r.slot_id
              WHERE r.request_id = ?
                AND s.lecturer_id = ?
                AND r.status = 'Pending'",
@@ -173,13 +167,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
             if ($changed > 0) {
 
-                // Update the slot
                 dbExec(
-                    "UPDATE ConsultationSlots SET status = ? WHERE slot_id = ?",
+                    "UPDATE consultation_slots SET status = ? WHERE slot_id = ?",
                     [$isApprove ? SLOT_WHEN_APPROVED : SLOT_WHEN_REJECTED, $req["slot_id"]]
                 );
 
-                // Send a notification to the student
                 $topic   = !empty($req["topic"]) ? $req["topic"] : $req["purpose"];
                 $message = "Your request \"" . $topic . "\" was "
                          . ($isApprove ? "approved" : "rejected")
@@ -214,23 +206,20 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
    LOAD DATA FOR THE PAGE
 ================================================== */
 
-// Message shown once after Approve / Reject
 $flash = $_SESSION["flash"] ?? null;
 unset($_SESSION["flash"]);
 
-// Which filter is selected
 $activeFilter = $_GET["status"] ?? "all";
 if (!array_key_exists($activeFilter, $filters)) {
     $activeFilter = "all";
 }
 
-// Count requests for each filter button
 $counts = array_fill_keys(array_keys($filters), 0);
 
 $countRows = dbQuery(
     "SELECT r.status, COUNT(*) AS total
      FROM ConsultationRequests r
-     JOIN ConsultationSlots s ON s.slot_id = r.slot_id
+     JOIN consultation_slots s ON s.slot_id = r.slot_id
      WHERE s.lecturer_id = ?
      GROUP BY r.status",
     [$lecturerId]
@@ -244,14 +233,13 @@ foreach ($countRows as $row) {
     $counts["all"] += (int)$row["total"];
 }
 
-// Get the requests to display
 $sql = "SELECT r.*,
                u.full_name AS student_name,
                COALESCE(st.matric_no, u.university_id) AS matric_no,
                s.slot_date, s.start_time, s.end_time,
-               s.type AS slot_type, s.location, s.meeting_link
+               s.consultation_type AS slot_type, s.location, s.meeting_link
         FROM ConsultationRequests r
-        JOIN ConsultationSlots s ON s.slot_id = r.slot_id
+        JOIN consultation_slots s ON s.slot_id = r.slot_id
         JOIN users u ON u.user_id = r.student_id
         LEFT JOIN Students st ON st.user_id = r.student_id
         WHERE s.lecturer_id = ?";
@@ -262,12 +250,10 @@ if ($filters[$activeFilter] !== null) {
     $params[] = $filters[$activeFilter];
 }
 
-// Pending first, then the nearest consultation date
 $sql .= " ORDER BY (r.status = 'Pending') DESC, s.slot_date ASC, s.start_time ASC";
 
 $requests = dbQuery($sql, $params);
 
-// Unread notifications for the sidebar badge
 $unreadNotifications = 0;
 try {
     $unread = dbQuery(
@@ -279,14 +265,10 @@ try {
     $unreadNotifications = 0;
 }
 ?>
-
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
-    <!-- ==================================================
-         PAGE SETTINGS
-    ================================================== -->
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>ConsultSync - Student Requests</title>
@@ -296,33 +278,21 @@ try {
 
 <body>
 
-<!-- ==================================================
-     MAIN APP CONTAINER
-================================================== -->
-
 <div class="app">
 
-    <!-- LEFT SIDEBAR -->
     <?php include __DIR__ . "/../includes/lecturer_sidebar.php"; ?>
-
-    <!-- ==================================================
-         RIGHT SIDE / MAIN CONTENT
-    ================================================== -->
 
     <main class="main">
 
-        <!-- PAGE HEADER -->
         <h1 class="page-title">Student Requests</h1>
         <p class="page-sub">Review each request, then approve or reject it with a remark.</p>
 
-        <!-- MESSAGE AFTER APPROVE / REJECT -->
         <?php if ($flash): ?>
             <div class="flash <?= e($flash[0]) ?>" role="status">
                 <?= e($flash[1]) ?>
             </div>
         <?php endif; ?>
 
-        <!-- FILTER BUTTONS -->
         <div class="filters">
             <?php foreach ($filters as $key => $statusName): ?>
                 <a href="requests.php?status=<?= e($key) ?>"
@@ -332,7 +302,6 @@ try {
             <?php endforeach; ?>
         </div>
 
-        <!-- REQUEST CARDS -->
         <?php if (!$requests): ?>
             <div class="empty-box">No requests found.</div>
         <?php endif; ?>
@@ -344,29 +313,24 @@ try {
                 $status     = ucfirst(strtolower($row["status"]));
                 $isPending  = ($status === "Pending");
 
-                // Card title and student's text
                 $hasTopic   = isset($row["topic"]) && $row["topic"] !== "";
                 $cardTitle  = $hasTopic ? $row["topic"] : "Consultation request";
                 $cardText   = $row["purpose"];
 
-                // Date and time
                 $dateText   = date("D, d M Y", strtotime($row["slot_date"]));
                 $timeText   = date("g:i A", strtotime($row["start_time"]))
                             . " - " . date("g:i A", strtotime($row["end_time"]));
 
-                // Consultation type
                 $isOnline   = (strtolower($row["slot_type"]) === "online");
             ?>
 
             <article class="req-card">
 
-                <!-- Title and status -->
                 <div class="req-top">
                     <h2 class="req-title"><?= e($cardTitle) ?></h2>
                     <span class="status <?= e(strtolower($status)) ?>"><?= e($status) ?></span>
                 </div>
 
-                <!-- Student -->
                 <div class="student">
                     <div class="student-avatar">
                         <?= e(strtoupper(substr($row["student_name"] ?? "S", 0, 1))) ?>
@@ -377,7 +341,6 @@ try {
                     </div>
                 </div>
 
-                <!-- Date, time, type and place -->
                 <div class="req-meta">
                     <strong><?= e($dateText) ?></strong>
                     <span class="meta-time"><?= e($timeText) ?></span>
@@ -392,7 +355,6 @@ try {
                     <?php endif; ?>
                 </div>
 
-                <!-- Student's purpose -->
                 <div class="desc-box">
                     <div class="desc-label"><?= $hasTopic ? "PURPOSE" : "STUDENT DESC" ?></div>
                     <div class="desc-text"><?= nl2br(e($cardText)) ?></div>
@@ -400,7 +362,6 @@ try {
 
                 <?php if ($isPending): ?>
 
-                    <!-- Approve / Reject buttons -->
                     <div class="req-actions">
                         <button type="button" class="btn-approve"
                                 onclick="openPanel(<?= $requestId ?>, 'approve')">Approve</button>
@@ -408,7 +369,6 @@ try {
                                 onclick="openPanel(<?= $requestId ?>, 'reject')">Reject</button>
                     </div>
 
-                    <!-- Remark form (hidden until a button is clicked) -->
                     <form method="post" action="requests.php" class="action-panel"
                           id="panel-<?= $requestId ?>" hidden>
 
@@ -446,11 +406,6 @@ try {
     </main>
 
 </div>
-
-
-<!-- ==================================================
-     JAVASCRIPT
-================================================== -->
 
 <script>
     function toggleMenu() {
