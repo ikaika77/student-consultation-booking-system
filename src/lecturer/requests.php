@@ -242,7 +242,7 @@ $sql = "SELECT r.*,
                u.full_name AS student_name,
                COALESCE(st.matric_no, u.university_id) AS matric_no,
                s.slot_date, s.start_time, s.end_time,
-               s.type AS slot_type, s.location, s.meeting_link
+               s.consultation_type AS slot_type, s.location, s.meeting_link
         FROM ConsultationRequests r
         JOIN consultation_slots s ON s.slot_id = r.slot_id
         JOIN users u ON u.user_id = r.student_id

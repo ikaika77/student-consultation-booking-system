@@ -57,7 +57,7 @@ CREATE TABLE IF NOT EXISTS ConsultationRequests (
     INDEX idx_student (student_id),
     INDEX idx_status (status),
     CONSTRAINT fk_requests_slot FOREIGN KEY (slot_id)
-        REFERENCES ConsultationSlots(slot_id) ON DELETE CASCADE,
+        REFERENCES consultation_slots(slot_id) ON DELETE CASCADE,
     CONSTRAINT fk_requests_student FOREIGN KEY (student_id)
         REFERENCES users(user_id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
