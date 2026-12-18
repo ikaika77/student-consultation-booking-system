@@ -13,6 +13,7 @@ $currentPage = "slots";
 $unreadNotifications = 0;
 
 $lecturerId = $_SESSION["user_id"];
+require_once __DIR__ . "/../config/db.php";
 $message = "";
 $success = false;
 
@@ -72,7 +73,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     // Insert into database if validation passes
     else {
 
-        require_once __DIR__ . "/../config/db.php";
+        
 
         $sql = "INSERT INTO consultation_slots
                 (lecturer_id, slot_date, start_time, end_time,
@@ -98,6 +99,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         exit;
     }
 }
+
+// --------FOR MY PUBLISHED SLOTS SECTION--------
+// Retrieve slots for the logged-in lecturer
+$sql = "SELECT * FROM consultation_slots WHERE lecturer_id = :lecturer_id ORDER BY slot_date, start_time";
+$stmt = $conn->prepare($sql);
+$stmt->execute([':lecturer_id' => $lecturerId]);
+// stores all retrieved slots in $slots
+$slots = $stmt->fetchAll(PDO::FETCH_ASSOC);
 ?>
 
 <!DOCTYPE html>
@@ -259,76 +268,53 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
                 <h2>My Published Slots</h2>
 
+                <?php if (count($slots) === 0): ?>
 
-                <!-- Slot 1 -->
-                <div class="slot">
+                    <p class="empty">
+                        You have not published any consultation slots yet.
+                    </p>
 
-                    <div>
+                <?php else: ?>
 
-                        <div class="slot-when">
-                            Monday, 21 December · 10:00 AM – 10:30 AM
+                    <?php foreach ($slots as $slot): ?>
+
+                        <div class="slot">
+
+                            <div>
+
+                                <div class="slot-when">
+                                    <?= htmlspecialchars(date("l, d F Y", strtotime($slot['slot_date']))) ?>
+                                    ·
+                                    <?= htmlspecialchars(date("h:i A", strtotime($slot['start_time']))) ?>
+                                    –
+                                    <?= htmlspecialchars(date("h:i A", strtotime($slot['end_time']))) ?>
+                                </div>
+
+                                <div class="slot-where">
+
+                                    <span class="tag">
+                                        <?= htmlspecialchars($slot['consultation_type']) ?>
+                                    </span>
+
+                                    <?= htmlspecialchars(
+                                        $slot['consultation_type'] === "Online"
+                                            ? ($slot['meeting_link'] ?? "")
+                                            : ($slot['location'] ?? "")
+                                    ) ?>
+
+                                </div>
+
+                            </div>
+
+                            <span class="chip <?= $slot['status'] === 'available' ? 'avail' : 'approved' ?>">
+                                <?= htmlspecialchars(ucfirst($slot['status'])) ?>
+                            </span>
+
                         </div>
 
-                        <div class="slot-where">
-                            <span class="tag">Face-to-Face</span>
-                            Block C, Room C2-14
-                        </div>
+                    <?php endforeach; ?>
 
-                    </div>
-
-                    <span class="chip approved">
-                        Booked
-                    </span>
-
-                </div>
-
-
-                <!-- Slot 2 -->
-                <div class="slot">
-
-                    <div>
-
-                        <div class="slot-when">
-                            Monday, 21 December · 2:00 PM – 2:30 PM
-                        </div>
-
-                        <div class="slot-where">
-                            <span class="tag">Face-to-Face</span>
-                            Block C, Room C2-14
-                        </div>
-
-                    </div>
-
-                    <span class="chip avail">
-                        Available
-                    </span>
-
-                </div>
-
-
-                <!-- Slot 3 -->
-                <div class="slot">
-
-                    <div>
-
-                        <div class="slot-when">
-                            Tuesday, 22 December · 9:00 AM – 9:30 AM
-                        </div>
-
-                        <div class="slot-where">
-                            <span class="tag">Online</span>
-                            Online Meeting
-                        </div>
-
-                    </div>
-
-                    <span class="chip pending">
-                        Request Pending
-                    </span>
-
-                </div>
-
-
+                <?php endif; ?>
             </section>
 
         </div>
