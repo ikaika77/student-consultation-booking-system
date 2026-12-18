@@ -43,6 +43,7 @@ CREATE TABLE IF NOT EXISTS consultation_slots (
         ON DELETE CASCADE
 );
 
+-- 4. Create Consultation Requests Table
 CREATE TABLE IF NOT EXISTS ConsultationRequests (
     request_id INT AUTO_INCREMENT PRIMARY KEY,
     slot_id INT NOT NULL,

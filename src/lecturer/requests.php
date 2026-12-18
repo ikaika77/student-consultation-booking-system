@@ -7,7 +7,7 @@ if (!isset($_SESSION["user_id"]) || $_SESSION["role"] !== "lecturer") {
     exit;
 }
 
-// Database connection (config/db.php gives $conn as PDO)
+// Database Connection
 require_once __DIR__ . "/../config/db.php";
 
 // Get logged-in lecturer's information
@@ -16,11 +16,6 @@ $userName   = $_SESSION["name"] ?? "Lecturer";
 $userId     = $_SESSION["university_id"] ?? "";
 
 $currentPage = "requests";
-
-
-/* ==================================================
-   SETTINGS (aligned with consultation_slots ENUM)
-================================================== */
 
 const SLOT_WHEN_APPROVED = "booked";
 const SLOT_WHEN_REJECTED = "available";
@@ -34,9 +29,8 @@ $filters = [
     "completed" => "Completed",
 ];
 
-
 /* ==================================================
-   DATABASE HELPER (PDO + MySQLi fallback)
+   DATABASE HELPER
 ================================================== */
 
 function getPdoConnection()
@@ -96,7 +90,6 @@ function e($text): string
     return htmlspecialchars((string)$text, ENT_QUOTES, "UTF-8");
 }
 
-
 /* ==================================================
    SECURITY TOKEN
 ================================================== */
@@ -104,7 +97,6 @@ function e($text): string
 if (empty($_SESSION["csrf"])) {
     $_SESSION["csrf"] = bin2hex(random_bytes(16));
 }
-
 
 /* ==================================================
    HANDLE APPROVE / REJECT

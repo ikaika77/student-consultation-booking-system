@@ -7,7 +7,7 @@ if (!isset($_SESSION["user_id"]) || $_SESSION["role"] !== "lecturer") {
     exit;
 }
 
-// Database connection (config/db.php gives $conn as PDO)
+// Database connection
 require_once __DIR__ . "/../config/db.php";
 
 // Get logged-in lecturer's information
@@ -17,9 +17,8 @@ $userId     = $_SESSION["university_id"] ?? "";
 
 $currentPage = "consultations";
 
-
 /* ==================================================
-   DATABASE HELPER (PDO + MySQLi fallback)
+   DATABASE HELPER
 ================================================== */
 
 function getPdoConnection()
@@ -79,7 +78,6 @@ function e($text): string
     return htmlspecialchars((string)$text, ENT_QUOTES, "UTF-8");
 }
 
-
 /* ==================================================
    SECURITY TOKEN
 ================================================== */
@@ -87,7 +85,6 @@ function e($text): string
 if (empty($_SESSION["csrf"])) {
     $_SESSION["csrf"] = bin2hex(random_bytes(16));
 }
-
 
 /* ==================================================
    HANDLE MARK AS COMPLETED (SCBS_09_02)
@@ -169,9 +166,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     exit;
 }
 
-
 /* ==================================================
-   LOAD APPROVED UPCOMING CONSULTATIONS (SCBS_09_01)
+   LOAD APPROVED UPCOMING CONSULTATIONS 
 ================================================== */
 
 $flash = $_SESSION["flash"] ?? null;
