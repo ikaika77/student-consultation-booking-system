@@ -27,21 +27,22 @@ CREATE TABLE IF NOT EXISTS Lecturers (
         REFERENCES users(user_id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-CREATE TABLE IF NOT EXISTS ConsultationSlots (
+-- 3. Create Consultation Slots Table (Lecturer)
+CREATE TABLE IF NOT EXISTS consultation_slots (
     slot_id INT AUTO_INCREMENT PRIMARY KEY,
     lecturer_id INT NOT NULL,
     slot_date DATE NOT NULL,
     start_time TIME NOT NULL,
     end_time TIME NOT NULL,
-    type VARCHAR(20) NOT NULL,
-    location VARCHAR(100) NULL,
+    consultation_type ENUM('Face-to-Face', 'Online') NOT NULL,
+    location VARCHAR(255) NULL,
     meeting_link VARCHAR(255) NULL,
-    status VARCHAR(20) NOT NULL DEFAULT 'Available',
-    INDEX idx_lecturer (lecturer_id),
-    INDEX idx_slot_date (slot_date),
-    CONSTRAINT fk_slots_lecturer FOREIGN KEY (lecturer_id)
-        REFERENCES users(user_id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+    status ENUM('available', 'booked') DEFAULT 'available',
+
+    FOREIGN KEY (lecturer_id)
+        REFERENCES users(user_id)
+        ON DELETE CASCADE
+);
 
 CREATE TABLE IF NOT EXISTS ConsultationRequests (
     request_id INT AUTO_INCREMENT PRIMARY KEY,

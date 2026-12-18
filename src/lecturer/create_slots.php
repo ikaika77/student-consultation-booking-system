@@ -1,5 +1,4 @@
 <?php
-// KEEP: Login session and lecturer access protection
 session_start();
 
 if (!isset($_SESSION["user_id"]) || $_SESSION["role"] !== "lecturer") {
@@ -7,13 +6,80 @@ if (!isset($_SESSION["user_id"]) || $_SESSION["role"] !== "lecturer") {
     exit;
 }
 
-// KEEP: Display the logged-in lecturer's information
 $userName = $_SESSION["name"];
 $userId = $_SESSION["university_id"];
 
-// Page information
 $currentPage = "slots";
 $unreadNotifications = 0;
+
+$lecturerId = $_SESSION["user_id"];
+$message = "";
+$success = false;
+
+// Display success message after redirect
+if (isset($_SESSION["success_message"])) {
+    $message = $_SESSION["success_message"];
+    $success = true;
+
+    unset($_SESSION["success_message"]); //Removes the stored message so it doesn't appear again after another refresh.
+}
+
+// Check if form was submitted
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+
+    // Retrieve submitted form data
+    $date = trim($_POST["date"] ?? "");
+    $startTime = trim($_POST["start_time"] ?? "");
+    $endTime = trim($_POST["end_time"] ?? "");
+    $type = $_POST["type"] ?? "";
+    $location = trim($_POST["location"] ?? "");
+
+    // Validate empty fields
+    if (
+        $date === "" ||
+        $startTime === "" ||
+        $endTime === "" ||
+        $location === ""
+    ) {
+        $message = "Please fill in all required fields.";
+        $success = false;
+    }
+
+    // Validate time
+    elseif ($endTime <= $startTime) {
+        $message = "End time must be later than start time.";
+        $success = false;
+    }
+
+    // Insert into database if validation passes
+    else {
+
+        require_once __DIR__ . "/../config/db.php";
+
+        $sql = "INSERT INTO consultation_slots
+                (lecturer_id, slot_date, start_time, end_time,
+                 consultation_type, location, meeting_link)
+                VALUES
+                (:lecturer_id, :slot_date, :start_time, :end_time,
+                 :consultation_type, :location, :meeting_link)";
+
+        $stmt = $conn->prepare($sql);
+
+        $stmt->execute([
+            ':lecturer_id' => $lecturerId,
+            ':slot_date' => $date,
+            ':start_time' => $startTime,
+            ':end_time' => $endTime,
+            ':consultation_type' => $type,
+            ':location' => $type === "Face-to-Face" ? $location : null,
+            ':meeting_link' => $type === "Online" ? $location : null
+        ]);
+
+        $_SESSION["success_message"] = "Consultation slot created successfully!";
+        header("Location: create_slots.php");
+        exit;
+    }
+}
 ?>
 
 <!DOCTYPE html>
@@ -50,9 +116,15 @@ $unreadNotifications = 0;
         <div class="columns">
 
             <!-- CREATE SLOT FORM -->
-            <form class="card form-card">
+            <form method="POST" class="card form-card">
 
                 <h2>Create New Slot</h2>
+                <!-- Display success message -->
+                <?php if ($message !== ""):?>
+                    <p class="alert <?= $success ? 'success' : 'error' ?>">
+                        <?= htmlspecialchars($message) ?>
+                    </p>
+                    <?php endif; ?>
                 <!-- Start and End Time -->
                 <div class="row">
 
@@ -62,6 +134,7 @@ $unreadNotifications = 0;
                             type="date"
                             id="date"
                             name="date"
+                            required
                         >
                     </div>
 
@@ -71,6 +144,7 @@ $unreadNotifications = 0;
                             type="time"
                             id="start_time"
                             name="start_time"
+                            required
                         >
                     </div>
 
@@ -80,6 +154,7 @@ $unreadNotifications = 0;
                             type="time"
                             id="end_time"
                             name="end_time"
+                            required
                         >
                     </div>
 
@@ -97,9 +172,10 @@ $unreadNotifications = 0;
                             <input
                                 type="radio"
                                 name="type"
-                                value="face-to-face"
+                                value="Face-to-Face"
                                 checked
                                 onchange="updateType()"
+                                required
                             >
                             Face-to-Face
                         </label>
@@ -108,8 +184,9 @@ $unreadNotifications = 0;
                             <input
                                 type="radio"
                                 name="type"
-                                value="online"
+                                value="Online"
                                 onchange="updateType()"
+                                required
                             >
                             Online
                         </label>
@@ -131,6 +208,7 @@ $unreadNotifications = 0;
                         id="location"
                         name="location"
                         placeholder="e.g. Block C, Room C2-14"
+                        required
                     >
 
                     <span class="hint" id="locationHint">
@@ -143,7 +221,7 @@ $unreadNotifications = 0;
                 <!-- Buttons -->
                 <div class="actions">
 
-                    <button type="button" class="btn">
+                    <button type="submit" class="btn">
                         Publish Slot
                     </button>
 
@@ -264,7 +342,7 @@ function updateType() {
     const locationHint = document.getElementById("locationHint");
 
 
-    if (selectedType === "online") {
+    if (selectedType === "Online") {
 
         locationLabel.textContent = "Meeting Link";
 
