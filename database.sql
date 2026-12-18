@@ -38,7 +38,6 @@ CREATE TABLE IF NOT EXISTS consultation_slots (
     location VARCHAR(255) NULL,
     meeting_link VARCHAR(255) NULL,
     status ENUM('available', 'booked') DEFAULT 'available',
-
     FOREIGN KEY (lecturer_id)
         REFERENCES users(user_id)
         ON DELETE CASCADE

@@ -34,6 +34,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $type = $_POST["type"] ?? "";
     $location = trim($_POST["location"] ?? "");
 
+    date_default_timezone_set("Asia/Kuala_Lumpur");
+
+    // Get current date and time
+    $today = date("Y-m-d");
+    $currentTime = date("H:i");
+
     // Validate empty fields
     if (
         $date === "" ||
@@ -45,7 +51,19 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $success = false;
     }
 
-    // Validate time
+    // Validate consultation date
+    elseif ($date < $today) {
+        $message = "Consultation date cannot be in the past.";
+        $success = false;
+    }
+
+    // Validate start time if consultation is today
+    elseif ($date === $today && $startTime <= $currentTime) {
+        $message = "Start time must be later than the current time.";
+        $success = false;
+    }
+
+    // Validate end time
     elseif ($endTime <= $startTime) {
         $message = "End time must be later than start time.";
         $success = false;
@@ -134,6 +152,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                             type="date"
                             id="date"
                             name="date"
+                            min="<?= date('Y-m-d') ?>"
                             required
                         >
                     </div>
