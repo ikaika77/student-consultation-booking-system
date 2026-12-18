@@ -7,7 +7,7 @@ if (!isset($_SESSION["user_id"]) || $_SESSION["role"] !== "lecturer") {
     exit;
 }
 
-// Database connection
+// Database connection (config/db.php gives $conn as PDO)
 require_once __DIR__ . "/../config/db.php";
 
 // Get logged-in lecturer's information
@@ -16,6 +16,11 @@ $userName   = $_SESSION["name"] ?? "Lecturer";
 $userId     = $_SESSION["university_id"] ?? "";
 
 $currentPage = "requests";
+
+
+/* ==================================================
+   SETTINGS (aligned with consultation_slots ENUM)
+================================================== */
 
 const SLOT_WHEN_APPROVED = "booked";
 const SLOT_WHEN_REJECTED = "available";
@@ -31,7 +36,7 @@ $filters = [
 
 
 /* ==================================================
-   DATABASE HELPER
+   DATABASE HELPER (PDO + MySQLi fallback)
 ================================================== */
 
 function getPdoConnection()
@@ -237,7 +242,7 @@ $sql = "SELECT r.*,
                u.full_name AS student_name,
                COALESCE(st.matric_no, u.university_id) AS matric_no,
                s.slot_date, s.start_time, s.end_time,
-               s.consultation_type AS slot_type, s.location, s.meeting_link
+               s.type AS slot_type, s.location, s.meeting_link
         FROM ConsultationRequests r
         JOIN consultation_slots s ON s.slot_id = r.slot_id
         JOIN users u ON u.user_id = r.student_id

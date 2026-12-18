@@ -7,7 +7,7 @@ if (!isset($_SESSION["user_id"]) || $_SESSION["role"] !== "lecturer") {
     exit;
 }
 
-// Database connection 
+// Database connection (config/db.php gives $conn as PDO)
 require_once __DIR__ . "/../config/db.php";
 
 // Get logged-in lecturer's information
@@ -19,7 +19,7 @@ $currentPage = "consultations";
 
 
 /* ==================================================
-   DATABASE HELPER
+   DATABASE HELPER (PDO + MySQLi fallback)
 ================================================== */
 
 function getPdoConnection()
@@ -88,8 +88,9 @@ if (empty($_SESSION["csrf"])) {
     $_SESSION["csrf"] = bin2hex(random_bytes(16));
 }
 
+
 /* ==================================================
-   HANDLE MARK AS COMPLETED
+   HANDLE MARK AS COMPLETED (SCBS_09_02)
 ================================================== */
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
@@ -133,7 +134,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
             if ($changed > 0) {
 
-                // consultation_slots 'available' or 'booked'
+                // consultation_slots ENUM only supports 'available' or 'booked'
                 dbExec(
                     "UPDATE consultation_slots SET status = 'available' WHERE slot_id = ?",
                     [$req["slot_id"]]
@@ -168,8 +169,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     exit;
 }
 
+
 /* ==================================================
-   LOAD APPROVED UPCOMING CONSULTATIONS 
+   LOAD APPROVED UPCOMING CONSULTATIONS (SCBS_09_01)
 ================================================== */
 
 $flash = $_SESSION["flash"] ?? null;
@@ -180,7 +182,7 @@ $rows = dbQuery(
             u.full_name AS student_name,
             COALESCE(st.matric_no, u.university_id) AS matric_no,
             s.slot_date, s.start_time, s.end_time,
-            s.consultation_type AS slot_type, s.location, s.meeting_link
+            s.type AS slot_type, s.location, s.meeting_link
      FROM ConsultationRequests r
      JOIN consultation_slots s ON s.slot_id = r.slot_id
      JOIN users u ON u.user_id = r.student_id
