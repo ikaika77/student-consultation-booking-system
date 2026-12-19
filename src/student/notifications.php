@@ -142,7 +142,7 @@ if (isset($_GET["read"]) && (int)$_GET["read"] > 0) {
         "UPDATE Notifications SET is_read = 1 WHERE notification_id = ? AND user_id = ?",
         [$notifId, $studentId]
     );
-    header("Location: requests.php");
+    header("Location: my_requests.php");
     exit;
 }
 

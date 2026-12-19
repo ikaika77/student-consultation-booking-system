@@ -50,7 +50,7 @@ $unreadNotifications = $unreadNotifications ?? 0;
             </a>
 
             <!-- Student booking requests -->
-            <a href="requests.php"
+            <a href="my_requests.php"
                class="<?= $currentPage === 'requests' ? 'active' : '' ?>">
                 My requests
             </a>
