@@ -1,4 +1,11 @@
 <?php
+/* ==================================================
+   dashboard.php  (STUDENT)
+   Summary of the student's consultations by status,
+   the nearest upcoming approved consultation, and the
+   latest notifications.   (SCBS_10_01, SCBS_10_02)
+================================================== */
+
 session_start();
 
 // Only allow logged-in students
@@ -7,202 +14,230 @@ if (!isset($_SESSION["user_id"]) || $_SESSION["role"] !== "student") {
     exit;
 }
 
-// Get logged-in student's information
-$userName = $_SESSION["name"];
-$userId = $_SESSION["university_id"];
+date_default_timezone_set("Asia/Kuala_Lumpur");
+
+require_once __DIR__ . "/../config/db.php";
+
+$studentId = (int)$_SESSION["user_id"];
+$userName  = $_SESSION["name"] ?? "Student";
+$userId    = $_SESSION["university_id"] ?? "";
 
 $currentPage = "dashboard";
 
-// Database connection, helper functions (h, fmtRange, timeAgo ...), $studentId, $now
-// and the real $unreadNotifications count for the sidebar badge
-require_once __DIR__ . "/../includes/student_init.php";
+function e($text): string
+{
+    return htmlspecialchars((string)$text, ENT_QUOTES, "UTF-8");
+}
+
+// Turns a date into text like "5 minutes ago"
+function timeAgo(string $datetime): string
+{
+    $ts = strtotime($datetime);
+    if ($ts === false) {
+        return $datetime;
+    }
+    $diff = time() - $ts;
+    if ($diff < 60)     return "Just now";
+    if ($diff < 3600)   return floor($diff / 60) . " min ago";
+    if ($diff < 86400)  return floor($diff / 3600) . " hour(s) ago";
+    return date("d M Y, g:i A", $ts);
+}
 
 
-// ==================================================
-// 1. CONSULTATION COUNTS BY STATUS
-// ==================================================
+/* ==================================================
+   1. COUNT REQUESTS BY STATUS
+================================================== */
+
 $counts = [
     "Pending"   => 0,
     "Approved"  => 0,
+    "Completed" => 0,
     "Rejected"  => 0,
     "Cancelled" => 0,
-    "Completed" => 0,
 ];
 
 $stmt = $conn->prepare(
-    "SELECT status, COUNT(*) AS total
-     FROM consultation_requests
-     WHERE student_id = :sid
-     GROUP BY status"
+    "SELECT status, COUNT(*) AS total FROM ConsultationRequests
+     WHERE student_id = :u GROUP BY status"
 );
-$stmt->execute([":sid" => $studentId]);
+$stmt->execute([":u" => $studentId]);
 
 foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
-    if (isset($counts[$row["status"]])) {
-        $counts[$row["status"]] = (int) $row["total"];
+    $name = ucfirst(strtolower($row["status"]));
+    if (isset($counts[$name])) {
+        $counts[$name] = (int)$row["total"];
     }
 }
 
 
-// ==================================================
-// 2. NEAREST UPCOMING APPROVED CONSULTATION
-// ==================================================
+/* ==================================================
+   2. NEAREST UPCOMING APPROVED CONSULTATION
+================================================== */
+
+$now = date("Y-m-d H:i:s");
+
 $stmt = $conn->prepare(
-    "SELECT r.topic, r.lecturer_remark,
-            s.slot_date, s.start_time, s.end_time, s.consultation_type, s.location,
-            u.full_name, u.department
-     FROM consultation_requests r
+    "SELECT r.topic, r.purpose, r.remarks,
+            s.slot_date, s.start_time, s.end_time,
+            s.consultation_type, s.location, s.meeting_link,
+            u.full_name AS lecturer_name
+     FROM ConsultationRequests r
      JOIN consultation_slots s ON s.slot_id = r.slot_id
      JOIN users u ON u.user_id = s.lecturer_id
-     WHERE r.student_id = :sid
+     WHERE r.student_id = :u
        AND r.status = 'Approved'
        AND CONCAT(s.slot_date, ' ', s.end_time) >= :now
      ORDER BY s.slot_date ASC, s.start_time ASC
      LIMIT 1"
 );
-$stmt->execute([":sid" => $studentId, ":now" => $now]);
-$nearest = $stmt->fetch(PDO::FETCH_ASSOC);
+$stmt->execute([":u" => $studentId, ":now" => $now]);
+$next = $stmt->fetch(PDO::FETCH_ASSOC);
 
 
-// ==================================================
-// 3. THREE MOST RECENT NOTIFICATIONS
-// ==================================================
+/* ==================================================
+   3. LATEST 4 NOTIFICATIONS + UNREAD COUNT
+================================================== */
+
 $stmt = $conn->prepare(
-    "SELECT title, message, is_read, created_at
-     FROM notifications
+    "SELECT message, is_read, created_at FROM Notifications
      WHERE user_id = :u
      ORDER BY created_at DESC, notification_id DESC
-     LIMIT 3"
+     LIMIT 4"
 );
 $stmt->execute([":u" => $studentId]);
 $recent = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-$firstName = explode(" ", trim($userName))[0];
+$stmt = $conn->prepare("SELECT COUNT(*) FROM Notifications WHERE user_id = :u AND is_read = 0");
+$stmt->execute([":u" => $studentId]);
+$unreadNotifications = (int)$stmt->fetchColumn();
 ?>
-
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
-    <!-- ==================================================
-         PAGE SETTINGS
-    ================================================== -->
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>ConsultSync - Student Dashboard</title>
-    <link rel="stylesheet" href="../assets/css/student.css"> <!-- general layout + sidebar -->
-    <link rel="stylesheet" href="../assets/css/dashboard.css"> <!-- dashboard cards and panels -->
+    <link rel="stylesheet" href="../assets/css/student.css">
+    <link rel="stylesheet" href="../assets/css/student_pages.css">
+    <link rel="stylesheet" href="../assets/css/dashboard.css">
 </head>
-
 
 <body>
 
-<!-- ==================================================
-     MAIN APP CONTAINER
-================================================== -->
-
 <div class="app">
-    <!--------LEFT SIDEBAR--------------->
+
     <?php include __DIR__ . "/../includes/student_sidebar.php"; ?>
-    <!-- ==================================================
-         RIGHT SIDE / MAIN CONTENT
-    ================================================== -->
 
     <main class="main">
 
-        <!-- ---------- WELCOME + BOOK BUTTON ---------- -->
+        <!-- Page heading + shortcut button -->
         <div class="top-row">
             <div>
-                <h1 class="page-title">Welcome back, <?= h($firstName) ?></h1>
-                <p class="page-sub"><?= date("l, j M Y") ?></p>
+                <h1 class="page-title">Hello, <?= e($userName) ?></h1>
+                <p class="page-sub">Here is a summary of your consultations.</p>
             </div>
-            <a href="slots.php" class="btn btn-yellow">Book a consultation</a>
+            <a href="slots.php" class="sp-btn btn-yellow">Book a consultation</a>
         </div>
 
-        <!-- ---------- CONSULTATIONS BY STATUS ---------- -->
-        <h2 class="section-title">Your consultations by status</h2>
-
+        <!-- STATUS CARDS -->
         <div class="stat-cards">
-            <?php foreach ($counts as $status => $total): ?>
-                <a class="stat-card status-<?= strtolower($status) ?>"
-                   href="my_requests.php?status=<?= urlencode($status) ?>">
-                    <span class="stat-number"><?= $total ?></span>
-                    <span class="stat-label"><?= h($status) ?></span>
-                </a>
+            <?php foreach ($counts as $statusName => $total): ?>
+                <div class="stat-card status-<?= e(strtolower($statusName)) ?>">
+                    <span class="stat-number"><?= (int)$total ?></span>
+                    <span class="stat-label"><?= e($statusName) ?></span>
+                </div>
             <?php endforeach; ?>
         </div>
 
         <div class="two-col">
 
-            <!-- ---------- NEAREST UPCOMING CONSULTATION ---------- -->
+            <!-- NEXT CONSULTATION -->
             <section class="panel">
                 <div class="panel-head">
-                    <h3>Nearest upcoming consultation</h3>
-                    <?php if ($nearest): ?>
-                        <span class="status approved">Approved</span>
-                    <?php endif; ?>
+                    <h3>Next consultation</h3>
+                    <a href="my_requests.php?status=approved" class="link-small">View all</a>
                 </div>
 
-                <?php if ($nearest): ?>
+                <?php if (!$next): ?>
 
-                    <p class="big-date"><?= h(fmtDate($nearest["slot_date"])) ?></p>
-                    <p class="muted"><?= h(fmtRange($nearest["start_time"], $nearest["end_time"])) ?></p>
-
-                    <p class="lecturer-row">
-                        <span class="avatar avatar-sm"><?= h(initials($nearest["full_name"])) ?></span>
-                        <span>
-                            <strong><?= h($nearest["full_name"]) ?></strong><br>
-                            <small><?= h($nearest["department"] ?? "") ?></small>
-                        </span>
+                    <p class="empty">
+                        You have no upcoming approved consultation.
+                        <a href="slots.php">Find a slot</a>
                     </p>
+
+                <?php else: ?>
+                    <?php
+                        $isOnline = ($next["consultation_type"] === "Online");
+                        $place    = $isOnline ? $next["meeting_link"] : $next["location"];
+                    ?>
+
+                    <p class="big-date"><?= e(date("D, j M Y", strtotime($next["slot_date"]))) ?></p>
+                    <p class="muted">
+                        <?= e(date("g:i A", strtotime($next["start_time"]))) ?> -
+                        <?= e(date("g:i A", strtotime($next["end_time"]))) ?>
+                    </p>
+
+                    <div class="person-row">
+                        <div class="avatar avatar-sm"><?= e(strtoupper(substr($next["lecturer_name"], 0, 1))) ?></div>
+                        <div>
+                            <strong><?= e($next["lecturer_name"]) ?></strong><br>
+                            <small>Lecturer</small>
+                        </div>
+                    </div>
 
                     <dl class="detail-list">
                         <dt>Topic</dt>
-                        <dd><?= h($nearest["topic"]) ?></dd>
+                        <dd><?= e($next["topic"] ?: $next["purpose"]) ?></dd>
 
                         <dt>Type</dt>
-                        <dd><?= h($nearest["consultation_type"]) ?></dd>
+                        <dd><?= e($next["consultation_type"]) ?></dd>
 
-                        <dt><?= $nearest["consultation_type"] === "Online" ? "Meeting link" : "Location" ?></dt>
-                        <dd><?= $nearest["consultation_type"] === "Online"
-                                ? locationHtml("Online", $nearest["location"])
-                                : h($nearest["location"]) ?></dd>
+                        <dt><?= $isOnline ? "Meeting link" : "Location" ?></dt>
+                        <dd>
+                            <?php if ($isOnline && preg_match('#^https?://#i', (string)$place)): ?>
+                                <a href="<?= e($place) ?>" target="_blank" rel="noopener noreferrer"><?= e($place) ?></a>
+                            <?php else: ?>
+                                <?= e($place) ?>
+                            <?php endif; ?>
+                        </dd>
 
-                        <?php if (!empty($nearest["lecturer_remark"])): ?>
-                            <dt>Lecturer remark</dt>
-                            <dd><?= h($nearest["lecturer_remark"]) ?></dd>
+                        <?php if (!empty($next["remarks"])): ?>
+                            <dt>Remark</dt>
+                            <dd><?= e($next["remarks"]) ?></dd>
                         <?php endif; ?>
                     </dl>
 
-                    <a href="my_requests.php" class="btn btn-white btn-small">View my requests</a>
+                    <span class="status approved">Approved</span>
 
-                <?php else: ?>
-                    <p class="empty">No approved consultation coming up. <a href="slots.php">Find a slot</a> to book one.</p>
                 <?php endif; ?>
             </section>
 
-            <!-- ---------- RECENT NOTIFICATIONS ---------- -->
+            <!-- RECENT NOTIFICATIONS -->
             <section class="panel">
                 <div class="panel-head">
                     <h3>Recent notifications</h3>
                     <a href="notifications.php" class="link-small">View all</a>
                 </div>
 
-                <?php if ($recent): ?>
+                <?php if (!$recent): ?>
+
+                    <p class="empty">No notifications yet.</p>
+
+                <?php else: ?>
+
                     <ul class="recent-list">
                         <?php foreach ($recent as $n): ?>
-                            <li class="recent-item <?= $n["is_read"] ? "" : "unread" ?>">
+                            <li class="recent-item <?= (int)$n["is_read"] === 0 ? 'unread' : '' ?>">
                                 <span class="dot"></span>
                                 <div>
-                                    <strong><?= h($n["title"]) ?></strong>
-                                    <p><?= h($n["message"]) ?></p>
-                                    <small><?= h(timeAgo($n["created_at"])) ?></small>
+                                    <p><?= e($n["message"]) ?></p>
+                                    <small><?= e(timeAgo($n["created_at"])) ?></small>
                                 </div>
                             </li>
                         <?php endforeach; ?>
                     </ul>
-                <?php else: ?>
-                    <p class="empty">No notifications yet.</p>
+
                 <?php endif; ?>
             </section>
 
@@ -210,23 +245,12 @@ $firstName = explode(" ", trim($userName))[0];
 
     </main>
 
-
 </div>
 
-
-<!-- ==================================================
-     9. JAVASCRIPT
-================================================== -->
-
 <script>
-
-    // Collapse or expand the sidebar when the menu button is clicked
     function toggleMenu() {
-
         document.getElementById("sidebar").classList.toggle("collapsed");
-
     }
-
 </script>
 
 </body>
