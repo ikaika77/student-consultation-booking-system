@@ -1,0 +1,182 @@
+        /* ==================================================
+           DASHBOARD  (shared by student and lecturer)
+           Load AFTER student.css or lecturer.css
+        ================================================== */
+
+        .page-sub {
+            margin: 6px 0 18px;
+            font-size: 14px;
+            color: #7C7A99;
+        }
+
+        .top-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .section-title {
+            margin: 6px 0 12px;
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .muted { color: #9A98B3; }
+        .empty { color: #7C7A99; }
+        .empty a, .link-small { color: #6B5BD2; font-weight: 800; text-decoration: underline; }
+        .link-small { font-size: 13px; }
+
+        .notice {
+            margin: 0 0 14px;
+            padding: 10px 16px;
+            background: #FFE9A8;
+            border: 2px solid #1E1B4B;
+            border-radius: 12px;
+            font-weight: 700;
+        }
+
+        .notice a { color: #6B5BD2; text-decoration: underline; }
+
+
+        /* ---------- BUTTONS ---------- */
+
+        .btn-yellow { background: #FFC83D; color: #1E1B4B; }
+        .btn-white  { background: #fff; color: #1E1B4B; }
+        .btn-small  { min-height: 34px; padding: 6px 16px; font-size: 13px; box-shadow: 2px 2px 0 #1E1B4B; }
+
+
+        /* ---------- STATUS BADGE ---------- */
+
+        .status {
+            display: inline-block;
+            padding: 4px 22px;
+            border-radius: 999px;
+
+            color: #fff;
+            font-size: 12px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .status.approved { background: #4CC36B; }
+
+
+        /* ---------- STATUS CARDS ---------- */
+
+        .stat-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-height: 104px;
+            padding: 14px 18px;
+
+            border: 2px solid #1E1B4B;
+            border-radius: 16px;
+            box-shadow: 4px 4px 0 #1E1B4B;
+        }
+
+        .stat-card:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 #1E1B4B; }
+
+        .stat-number { font-family: 'Fredoka', sans-serif; font-size: 42px; font-weight: 700; line-height: 1; }
+        .stat-label  { font-size: 14px; font-weight: 800; }
+
+        .status-pending   { background: #FFC9B8; }
+        .status-approved  { background: #8FE3A8; }
+        .status-rejected  { background: #CFC6FF; }
+        .status-cancelled { background: #F9D98F; }
+        .status-completed { background: #BFE3F8; }
+
+
+        /* ---------- PANELS ---------- */
+
+        .two-col {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 18px;
+            align-items: start;
+        }
+
+        .panel {
+            padding: 18px 20px;
+
+            background: #fff;
+            border: 2px solid #1E1B4B;
+            border-radius: 16px;
+            box-shadow: 4px 4px 0 #1E1B4B;
+        }
+
+        .panel-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .panel-head h3 { margin: 0; font-size: 15px; font-weight: 800; }
+
+        .big-date { margin: 0; font-family: 'Fredoka', sans-serif; font-size: 26px; font-weight: 700; }
+        .panel .muted { margin: 2px 0 0; font-size: 13px; }
+
+        .person-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 8px 0;
+        }
+
+        .person-row small { color: #9A98B3; font-size: 11px; }
+        .avatar-sm { width: 34px; height: 34px; font-size: 12px; background: #FFC83D; }
+
+        .detail-list {
+            display: grid;
+            grid-template-columns: 110px 1fr;
+            gap: 6px 10px;
+            margin: 10px 0 14px;
+            font-size: 13px;
+        }
+
+        .detail-list dt { color: #9A98B3; }
+        .detail-list dd { margin: 0; overflow-wrap: anywhere; }
+        .detail-list a { color: #6B5BD2; text-decoration: underline; }
+
+
+        /* ---------- RECENT NOTIFICATIONS ---------- */
+
+        .recent-list { list-style: none; margin: 0; padding: 0; }
+
+        .recent-item {
+            display: flex;
+            gap: 12px;
+            padding: 12px 6px;
+            border-bottom: 1.5px solid #E7E4F5;
+        }
+
+        .recent-item:last-child { border-bottom: none; }
+        .recent-item.unread { background: #FAF3FF; }
+        .recent-item p { margin: 2px 0; font-size: 12px; color: #4B4876; }
+        .recent-item small { font-size: 11px; color: #7C7A99; }
+
+        .dot {
+            width: 14px;
+            height: 14px;
+            flex: none;
+            margin-top: 3px;
+            border-radius: 50%;
+            background: #CFCDE0;
+        }
+
+        .recent-item.unread .dot { background: #FF4F9A; }
+
+        @media (max-width: 800px) {
+            .detail-list { grid-template-columns: 90px 1fr; }
+        }
