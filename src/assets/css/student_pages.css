@@ -1,0 +1,346 @@
+/* ==================================================
+   EXTRA STYLES FOR THE STUDENT PAGES
+   (slots.php, request.php, my_requests.php)
+   Load AFTER student.css
+================================================== */
+
+.sp-title {
+    margin: 0;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.sp-sub {
+    margin: 6px 0 18px;
+    font-size: 14px;
+    color: #7C7A99;
+}
+
+
+/* ---------- MESSAGE BOX (success / error) ---------- */
+
+.flash {
+    margin-bottom: 16px;
+    padding: 10px 16px;
+    border: 2px solid #1E1B4B;
+    border-radius: 12px;
+    font-weight: 700;
+}
+
+.flash.success { background: #CFF5E7; color: #14432D; }
+.flash.error   { background: #FFD3D3; color: #5C1919; }
+
+
+/* ---------- SEARCH / FILTER BAR ---------- */
+
+.filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 14px;
+    margin-bottom: 20px;
+    padding: 16px 18px;
+    background: #fff;
+    border: 2px solid #1E1B4B;
+    border-radius: 16px;
+    box-shadow: 4px 4px 0 #1E1B4B;
+}
+
+.filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1 1 160px;
+}
+
+.filter-field label {
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.filter-field input,
+.filter-field select {
+    width: 100%;
+    min-height: 42px;
+    padding: 0 12px;
+    font: inherit;
+    color: #1E1B4B;
+    background: #fff;
+    border: 2px solid #1E1B4B;
+    border-radius: 12px;
+}
+
+.filter-field input:focus,
+.filter-field select:focus,
+.form-box input:focus,
+.form-box textarea:focus {
+    outline: 3px solid #FFC83D;
+    outline-offset: 1px;
+}
+
+.filter-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+
+/* ---------- BUTTONS ---------- */
+
+.sp-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 0 20px;
+    background: #5B3DF5;
+    color: #fff;
+    border: 2px solid #1E1B4B;
+    border-radius: 14px;
+    box-shadow: 3px 3px 0 #1E1B4B;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.sp-btn:hover { background: #4A2DE0; }
+
+.sp-btn.white  { background: #fff; color: #1E1B4B; }
+.sp-btn.white:hover { background: #F0F0F0; }
+
+.sp-btn.danger { background: #FF9C9C; color: #1E1B4B; }
+.sp-btn.danger:hover { filter: brightness(0.95); }
+
+.sp-btn.small {
+    min-height: 36px;
+    padding: 0 16px;
+    font-size: 13px;
+    box-shadow: 2px 2px 0 #1E1B4B;
+}
+
+
+/* ---------- SLOT CARD (slots.php) ---------- */
+
+.slot-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 14px;
+    padding: 16px 20px;
+    background: #F8F5FF;
+    border: 2px solid #B9A7F5;
+    border-left: 6px solid #5B3DF5;
+    border-radius: 14px;
+    box-shadow: 3px 3px 0 #D4CBF2;
+}
+
+.slot-card .when {
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.slot-card .who {
+    margin: 2px 0 6px;
+    font-size: 13px;
+    color: #5A5780;
+}
+
+.slot-card .where {
+    font-size: 13px;
+    color: #5A5780;
+    overflow-wrap: anywhere;
+}
+
+.slot-card .where a {
+    color: #6B5BD2;
+    text-decoration: underline;
+}
+
+.type-tag {
+    display: inline-block;
+    margin-right: 6px;
+    padding: 2px 10px;
+    background: #FFE9A8;
+    border: 1.5px solid #1E1B4B;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.unavailable-label {
+    padding: 5px 16px;
+    background: #E4E2EF;
+    border: 2px solid #1E1B4B;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+
+/* ---------- EMPTY MESSAGE ---------- */
+
+.empty-box {
+    padding: 48px 20px;
+    background: #fff;
+    border: 2px solid #1E1B4B;
+    border-radius: 16px;
+    box-shadow: 4px 4px 0 #1E1B4B;
+    text-align: center;
+    color: #7C7A99;
+}
+
+
+/* ---------- REQUEST FORM (request.php) ---------- */
+
+.form-box {
+    max-width: 640px;
+    padding: 24px;
+    background: #fff;
+    border: 2px solid #1E1B4B;
+    border-radius: 18px;
+    box-shadow: 4px 4px 0 #1E1B4B;
+}
+
+.form-box .slot-summary {
+    margin-bottom: 18px;
+    padding: 14px 16px;
+    background: #F8F5FF;
+    border: 2px dashed #B9A7F5;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.form-box label {
+    display: block;
+    margin: 14px 0 6px;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.form-box input[type="text"],
+.form-box textarea {
+    width: 100%;
+    padding: 10px 12px;
+    font: inherit;
+    color: #1E1B4B;
+    border: 2px solid #1E1B4B;
+    border-radius: 12px;
+}
+
+.form-box textarea { resize: vertical; }
+
+.form-box .hint {
+    margin-top: 4px;
+    font-size: 12px;
+    color: #7C7A99;
+}
+
+.form-box .req { color: #D6264F; }
+
+.form-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+
+/* ---------- FILTER PILLS (my_requests.php) ---------- */
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.pill {
+    padding: 7px 18px;
+    background: #fff;
+    color: #1E1B4B;
+    border: 2px solid #1E1B4B;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.pill:hover { background: #F4F0FF; }
+.pill.active { background: #8B80F0; color: #fff; }
+
+
+/* ---------- REQUEST CARD (my_requests.php) ---------- */
+
+.my-card {
+    margin-bottom: 18px;
+    padding: 16px 20px 18px;
+    background: #fff;
+    border: 2px solid #1E1B4B;
+    border-radius: 16px;
+    box-shadow: 4px 4px 0 #1E1B4B;
+}
+
+.my-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.my-title {
+    margin: 0 0 8px;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.my-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    font-size: 13px;
+}
+
+.my-meta .muted-time { font-size: 12px; color: #9A98B3; }
+
+.my-meta a { color: #6B5BD2; text-decoration: underline; }
+
+.my-note {
+    margin: 0 0 12px;
+    padding: 10px 14px;
+    background: #FFF1C9;
+    border: 1.5px solid #1E1B4B;
+    border-radius: 10px;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.my-note.reject { background: #FFD6D6; }
+
+.my-purpose {
+    margin: 0 0 12px;
+    font-size: 13px;
+    color: #4B4876;
+    overflow-wrap: anywhere;
+}
+
+/* Status badge colours (same colours as the lecturer pages) */
+.my-status {
+    padding: 4px 22px;
+    border-radius: 999px;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.my-status.pending   { background: #F5B27A; }
+.my-status.approved  { background: #4CC36B; }
+.my-status.rejected  { background: #FF6B6B; }
+.my-status.cancelled { background: #9A98B3; }
+.my-status.completed { background: #8B80F0; }
