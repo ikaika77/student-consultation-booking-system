@@ -102,7 +102,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
 // --------FOR MY PUBLISHED SLOTS SECTION--------
 // Retrieve slots for the logged-in lecturer
-$sql = "SELECT * FROM consultation_slots WHERE lecturer_id = :lecturer_id ORDER BY slot_date, start_time";
+$sql = "SELECT
+            consultation_slots.*,
+            ConsultationRequests.status AS request_status
+        FROM consultation_slots
+        LEFT JOIN ConsultationRequests
+            ON consultation_slots.slot_id = ConsultationRequests.slot_id
+        WHERE consultation_slots.lecturer_id = :lecturer_id
+        ORDER BY consultation_slots.slot_date, consultation_slots.start_time";
 $stmt = $conn->prepare($sql);
 $stmt->execute([':lecturer_id' => $lecturerId]);
 // stores all retrieved slots in $slots
@@ -306,10 +313,17 @@ $slots = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
                             </div>
 
-                            <span class="chip <?= $slot['status'] === 'available' ? 'avail' : 'approved' ?>">
-                                <?= htmlspecialchars(ucfirst($slot['status'])) ?>
-                            </span>
+                            <?php
+                                $displayStatus = $slot['request_status'] ?? 'Available';
+                                $statusClass = strtolower($displayStatus);
+                                if ($statusClass === "available") {
+                                    $statusClass = "avail";
+                                }
+                            ?>
 
+                            <span class="chip <?= htmlspecialchars($statusClass) ?>">
+                                <?= htmlspecialchars($displayStatus) ?>
+                            </span>
                         </div>
 
                     <?php endforeach; ?>

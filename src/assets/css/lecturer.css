@@ -463,3 +463,15 @@
         .approved {
             background: #CDBFFF;
         }
+
+        .completed {
+            background: #A7F0D6;
+        }
+
+        .rejected {
+            background: #FF9999;
+        }
+
+        .cancelled {
+            background: #D1D5DB;
+        }
