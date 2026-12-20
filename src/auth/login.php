@@ -106,6 +106,8 @@ $isLecturer = ($role === "lecturer");
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>ConsultSync - Login</title>
+    <link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <style>
         * { box-sizing: border-box; }
 
@@ -264,6 +266,28 @@ $isLecturer = ($role === "lecturer");
             outline-offset: 1px;
         }
 
+        /* Eye toggle */
+        .password-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .password-wrapper input {
+            padding-right: 45px;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #5A5780;
+            font-size: 18px;
+            padding: 4px;
+        }
+
         input.bad { border-color: #D6264F; }
 
         .field-error { color: #B0143D; font-size: 13px; font-weight: 700; }
@@ -386,11 +410,20 @@ $isLecturer = ($role === "lecturer");
             <!-- Password Field -->
             <div class="field">
                 <label for="password">Password <span class="req">*</span></label>
-                <input type="password" name="password" id="password"
-                       placeholder="Enter your password"
-                       autocomplete="current-password"
-                       class="<?= $pwError ? 'bad' : '' ?>"
-                       <?= $pwError ? 'aria-invalid="true" aria-describedby="pwError"' : '' ?>>
+                <div class="password-wrapper">
+                    <input type="password" name="password" id="password"
+                           placeholder="Enter your password"
+                           autocomplete="current-password"
+                           class="<?= $pwError ? 'bad' : '' ?>"
+                           <?= $pwError ? 'aria-invalid="true" aria-describedby="pwError"' : '' ?>>
+                    <!-- Password visibility toggle -->
+                    <button type="button"
+                            class="toggle-password"
+                            id="togglePassword"
+                            onclick="togglePasswordVisibility('password')">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
                 <?php if ($pwError): ?>
                     <span class="field-error" id="pwError">Password is required.</span>
                 <?php endif; ?>
@@ -444,6 +477,20 @@ $isLecturer = ($role === "lecturer");
             idLabel.innerHTML = "Staff ID" + star;
             idInput.placeholder = "Enter your Staff ID";
             loginBtn.textContent = "Login as Lecturer";
+        }
+    }
+
+    function togglePasswordVisibility(inputId) {
+        const passwordInput = document.getElementById(inputId);
+        const toggleButton = document.getElementById("togglePassword");
+        const eyeIcon = toggleButton.querySelector("i");
+
+        if (passwordInput.type === "password") {
+            passwordInput.type = "text";
+            eyeIcon.classList.replace("fa-eye", "fa-eye-slash");//Password visible →  Crossed-out eye
+        } else {
+            passwordInput.type = "password";
+            eyeIcon.classList.replace("fa-eye-slash", "fa-eye"); //Password hidden →  Open eye.
         }
     }
 </script>
