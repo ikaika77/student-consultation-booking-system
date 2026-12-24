@@ -87,19 +87,20 @@ if (empty($_SESSION["csrf"])) {
 }
 
 /* ==================================================
-   HANDLE MARK AS COMPLETED (SCBS_09_02)
+   HANDLE COMPLETE / CANCEL
 ================================================== */
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
-    $requestId = (int)($_POST["request_id"] ?? 0);
-    $action    = $_POST["action"] ?? "";
+    $requestId    = (int)($_POST["request_id"] ?? 0);
+    $action       = $_POST["action"] ?? "";
+    $cancelReason = mb_substr(trim($_POST["cancel_reason"] ?? ""), 0, 255);
 
     if (!hash_equals($_SESSION["csrf"], $_POST["csrf"] ?? "")) {
 
         $_SESSION["flash"] = ["error", "Invalid request. Please try again."];
 
-    } elseif ($action !== "complete" || $requestId <= 0) {
+    } elseif (!in_array($action, ["complete", "cancel"], true) || $requestId <= 0) {
 
         $_SESSION["flash"] = ["error", "Invalid action."];
 
@@ -117,47 +118,82 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         if (!$found) {
 
-            $_SESSION["flash"] = ["error", "Only approved consultations can be marked as completed."];
+            $_SESSION["flash"] = ["error", "Only approved consultations can be updated."];
 
         } else {
 
-            $req     = $found[0];
-            $changed = dbExec(
-                "UPDATE ConsultationRequests
-                 SET status = 'Completed'
-                 WHERE request_id = ? AND UPPER(status) = 'APPROVED'",
-                [$requestId]
-            );
+            $req   = $found[0];
+            $label = !empty($req["topic"]) ? $req["topic"] : $req["purpose"];
+            $date  = date("d M Y", strtotime($req["slot_date"]));
 
-            if ($changed > 0) {
+            if ($action === "complete") {
 
-                // consultation_slots ENUM only supports 'available' or 'booked'
-                dbExec(
-                    "UPDATE consultation_slots SET status = 'available' WHERE slot_id = ?",
-                    [$req["slot_id"]]
+                $changed = dbExec(
+                    "UPDATE ConsultationRequests
+                     SET status = 'Completed'
+                     WHERE request_id = ? AND UPPER(status) = 'APPROVED'",
+                    [$requestId]
                 );
 
-                $label   = !empty($req["topic"]) ? $req["topic"] : $req["purpose"];
-                $message = "Your consultation \"" . $label . "\" on "
-                         . date("d M Y", strtotime($req["slot_date"]))
-                         . " has been marked as completed by " . $userName . ".";
-
-                try {
+                if ($changed > 0) {
                     dbExec(
-                        "INSERT INTO Notifications (user_id, request_id, message, is_read, created_at)
-                         VALUES (?, ?, ?, 0, NOW())",
-                        [$req["student_id"], $requestId, mb_substr($message, 0, 255)]
+                        "UPDATE consultation_slots SET status = 'available' WHERE slot_id = ?",
+                        [$req["slot_id"]]
                     );
-                } catch (Throwable $ex) {
-                    // Ignore notification insert error if table isn't ready
+
+                    $message = "Your consultation \"" . $label . "\" on " . $date
+                             . " has been marked as completed by " . $userName . ".";
+
+                    try {
+                        dbExec(
+                            "INSERT INTO Notifications (user_id, request_id, message, is_read, created_at)
+                             VALUES (?, ?, ?, 0, NOW())",
+                            [$req["student_id"], $requestId, mb_substr($message, 0, 255)]
+                        );
+                    } catch (Throwable $ex) {
+                        // Ignore notification insert error if table isn't ready
+                    }
+
+                    $_SESSION["flash"] = ["success", "Consultation marked as completed."];
+                } else {
+                    $_SESSION["flash"] = ["error", "Unable to update consultation status."];
                 }
 
-                $_SESSION["flash"] = ["success", "Consultation marked as completed."];
+            } elseif ($action === "cancel") {
 
-            } else {
+                $changed = dbExec(
+                    "UPDATE ConsultationRequests
+                     SET status = 'Cancelled'
+                     WHERE request_id = ? AND UPPER(status) = 'APPROVED'",
+                    [$requestId]
+                );
 
-                $_SESSION["flash"] = ["error", "Unable to update consultation status."];
+                if ($changed > 0) {
+                    dbExec(
+                        "UPDATE consultation_slots SET status = 'available' WHERE slot_id = ?",
+                        [$req["slot_id"]]
+                    );
 
+                    $message = "Your approved consultation \"" . $label . "\" on " . $date
+                             . " was cancelled by " . $userName . ".";
+                    if ($cancelReason !== "") {
+                        $message .= " Reason: " . $cancelReason;
+                    }
+
+                    try {
+                        dbExec(
+                            "INSERT INTO Notifications (user_id, request_id, message, is_read, created_at)
+                             VALUES (?, ?, ?, 0, NOW())",
+                            [$req["student_id"], $requestId, mb_substr($message, 0, 255)]
+                        );
+                    } catch (Throwable $ex) {
+                        // Ignore notification insert error if table isn't ready
+                    }
+
+                    $_SESSION["flash"] = ["success", "Consultation cancelled and slot reopened."];
+                } else {
+                    $_SESSION["flash"] = ["error", "Unable to cancel consultation."];
+                }
             }
         }
     }
@@ -167,7 +203,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 }
 
 /* ==================================================
-   LOAD APPROVED UPCOMING CONSULTATIONS 
+   LOAD APPROVED UPCOMING CONSULTATIONS
 ================================================== */
 
 $flash = $_SESSION["flash"] ?? null;
@@ -240,10 +276,13 @@ try {
 
 function renderConsultationCard(array $item, string $csrfToken): void
 {
-    $requestId = (int)$item["request_id"];
-    $status    = ucfirst(strtolower($item["status"]));
-    $isOnline  = (strtolower((string)$item["slot_type"]) === "online");
-    $hasPassed = !empty($item["has_passed"]);
+    $requestId   = (int)$item["request_id"];
+    $status      = ucfirst(strtolower($item["status"]));
+    $isOnline    = (strtolower((string)$item["slot_type"]) === "online");
+    $hasPassed   = !empty($item["has_passed"]);
+    $studentName = trim((string)($item["student_name"] ?? "Student"));
+    $matricNo    = trim((string)($item["matric_no"] ?? ""));
+    $studentLine = $matricNo !== "" ? ($studentName . " - " . $matricNo) : $studentName;
 
     $shortDate = date("D, d M", strtotime($item["slot_date"]));
     $timeRange = strtoupper(date("g:i A", strtotime($item["start_time"])))
@@ -260,14 +299,11 @@ function renderConsultationCard(array $item, string $csrfToken): void
             </div>
 
             <div class="consult-info">
-                <div class="consult-student"><?= e($item["student_name"] ?? "Student") ?></div>
+                <div class="consult-student"><?= e($studentLine) ?></div>
                 <div class="consult-sub"><?= e($subLine) ?></div>
 
                 <div class="consult-type-row">
                     <span class="type-badge"><?= $isOnline ? "Online" : "Face - to - face" ?></span>
-                    <?php if (!empty($item["matric_no"])): ?>
-                        <span class="consult-matric"><?= e($item["matric_no"]) ?></span>
-                    <?php endif; ?>
                 </div>
 
                 <?php if ($isOnline && !empty($item["meeting_link"])): ?>
@@ -284,14 +320,38 @@ function renderConsultationCard(array $item, string $csrfToken): void
             <div class="consult-actions">
                 <span class="status-pill approved"><?= e($status) ?></span>
 
-                <form method="post" action="consultations.php" class="complete-form">
-                    <input type="hidden" name="csrf" value="<?= e($csrfToken) ?>">
-                    <input type="hidden" name="request_id" value="<?= $requestId ?>">
-                    <input type="hidden" name="action" value="complete">
-                    <button type="submit" class="btn-complete">Mark as completed</button>
-                </form>
+                <div class="action-stack">
+                    <form method="post" action="consultations.php" class="complete-form">
+                        <input type="hidden" name="csrf" value="<?= e($csrfToken) ?>">
+                        <input type="hidden" name="request_id" value="<?= $requestId ?>">
+                        <input type="hidden" name="action" value="complete">
+                        <button type="submit" class="btn-complete">Mark as completed</button>
+                    </form>
+
+                    <button type="button" class="btn-cancel-consult"
+                            onclick="toggleCancelPanel(<?= $requestId ?>)">Cancel consultation</button>
+                </div>
             </div>
         </div>
+
+        <form method="post" action="consultations.php" class="cancel-panel"
+              id="cancel-panel-<?= $requestId ?>" hidden>
+            <input type="hidden" name="csrf" value="<?= e($csrfToken) ?>">
+            <input type="hidden" name="request_id" value="<?= $requestId ?>">
+            <input type="hidden" name="action" value="cancel">
+
+            <label class="cancel-label" for="cancel-reason-<?= $requestId ?>">
+                Cancellation reason 
+            </label>
+            <input type="text" id="cancel-reason-<?= $requestId ?>" name="cancel_reason"
+                   maxlength="255">
+
+            <div class="cancel-panel-actions">
+                <button type="submit" class="btn-cancel-confirm">Confirm cancel</button>
+                <button type="button" class="btn-cancel-close"
+                        onclick="toggleCancelPanel(<?= $requestId ?>)">Keep session</button>
+            </div>
+        </form>
 
         <?php if ($hasPassed): ?>
             <div class="passed-notice" role="note">
@@ -310,7 +370,7 @@ function renderConsultationCard(array $item, string $csrfToken): void
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>ConsultSync - Upcoming Consultations</title>
     <link rel="stylesheet" href="../assets/css/lecturer.css">
-    <link rel="stylesheet" href="../assets/css/consultations.css">
+    <link rel="stylesheet" href="../assets/css/consultations.css?v=3">
 </head>
 
 <body>
@@ -369,6 +429,16 @@ function renderConsultationCard(array $item, string $csrfToken): void
 <script>
     function toggleMenu() {
         document.getElementById("sidebar").classList.toggle("collapsed");
+    }
+
+    function toggleCancelPanel(id) {
+        var panel = document.getElementById("cancel-panel-" + id);
+        if (!panel) return;
+        panel.hidden = !panel.hidden;
+        if (!panel.hidden) {
+            var input = panel.querySelector("input[name='cancel_reason']");
+            if (input) input.focus();
+        }
     }
 </script>
 
