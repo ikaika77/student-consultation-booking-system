@@ -127,6 +127,8 @@ $slots = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     <link rel="stylesheet"
         href="/student-consultation-booking-system/src/assets/css/lecturer.css?v=1">
+    <link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
 
 <body>
@@ -319,13 +321,42 @@ $slots = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                 if ($statusClass === "available") {
                                     $statusClass = "avail";
                                 }
+
+                                // Determine whether lect can edit or delete
+                                $canManage = in_array($displayStatus, [
+                                    'Available', 'Rejected', 'Cancelled'
+                                    ]);
                             ?>
-
+                            <div class="slot-actions">
                             <span class="chip <?= htmlspecialchars($statusClass) ?>">
-                                <?= htmlspecialchars($displayStatus) ?>
+                                    <?= htmlspecialchars($displayStatus) ?>
                             </span>
-                        </div>
+                            <!-- EDIT BUTTON -->
+                                <?php if ($canManage): ?>
+                                <!-- EDIT BUTTON -->
+                                <a href="edit_slot.php?slot_id=<?= urlencode($slot['slot_id']) ?>"
+                                class="icon-btn edit-btn"
+                                title="Edit slot"
+                                aria-label="Edit slot">
+                                    <i class="fa-solid fa-pen"></i>
+                                </a>
 
+                                <!-- DELETE BUTTON -->
+                                <a href="delete_slot.php?slot_id=<?= urlencode($slot['slot_id']) ?>"
+                                class="icon-btn delete-btn"
+                                title="Delete slot"
+                                aria-label="Delete slot"
+                                onclick="return confirm('Are you sure you want to delete this slot?');">
+                                    <i class="fa-solid fa-trash"></i>
+                                </a>
+                                <?php else: ?>
+                                    <span class="icon-btn disabled-btn"
+                                    title="This slot cannot be edited or deleted">
+                                    <i class="fa-solid fa-lock"></i>
+                                </span>
+                                <?php endif; ?>
+                        </div>
+                    </div>
                     <?php endforeach; ?>
 
                 <?php endif; ?>
