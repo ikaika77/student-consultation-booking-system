@@ -342,13 +342,13 @@ $slots = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                 </a>
 
                                 <!-- DELETE BUTTON -->
-                                <a href="delete_slot.php?slot_id=<?= urlencode($slot['slot_id']) ?>"
+                                <button type="button" 
                                 class="icon-btn delete-btn"
                                 title="Delete slot"
                                 aria-label="Delete slot"
-                                onclick="return confirm('Are you sure you want to delete this slot?');">
+                                onclick="deleteSlot(<?= (int)$slot['slot_id'] ?>)">
                                     <i class="fa-solid fa-trash"></i>
-                                </a>
+                                </button>
                                 <?php else: ?>
                                     <span class="icon-btn disabled-btn"
                                     title="This slot cannot be edited or deleted">
@@ -416,6 +416,39 @@ function updateType() {
 
 }
 
+// Confirm deletion of slot
+function deleteSlot(slotId) {
+
+    const confirmDelete = confirm(
+        "Are you sure you want to delete this consultation slot?"
+    );
+
+    if (!confirmDelete) {
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("slot_id", slotId);
+
+    fetch("delete_slot.php", {
+        method: "POST",
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+
+        alert(data.message);
+
+        if (data.success) {
+            location.reload();
+        }
+
+    })
+    .catch(error => {
+        console.error("Error:", error);
+        alert("Something went wrong. Please try again.");
+    });
+}
 </script>
 
 </body>
