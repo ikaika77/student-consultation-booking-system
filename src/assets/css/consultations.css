@@ -124,11 +124,6 @@
     background: #FAF9FF;
 }
 
-.consult-matric {
-    font-size: 11px;
-    color: #8E8CA8;
-}
-
 .consult-place {
     margin-top: 6px;
     font-size: 12px;
@@ -142,12 +137,12 @@
 }
 
 
-/* ---------- STATUS & ACTION BUTTON ---------- */
+/* ---------- STATUS & ACTION BUTTONS ---------- */
 
 .consult-actions {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
     flex-wrap: wrap;
 }
 
@@ -163,14 +158,27 @@
     background: #63CF82;
 }
 
-.complete-form {
-    margin: 0;
+.action-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 190px;
 }
 
-.btn-complete {
+.complete-form {
+    margin: 0;
+    width: 100%;
+}
+
+.action-stack .btn-complete,
+.action-stack .btn-cancel-consult {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 100%;
     min-height: 36px;
-    padding: 0 20px;
-    background: #8D82F2;
+    padding: 0 18px;
     color: #fff;
     border: 2px solid #1E1B4B;
     border-radius: 10px;
@@ -178,11 +186,82 @@
     font-family: inherit;
     font-size: 13px;
     font-weight: 700;
+    text-decoration: none;
     cursor: pointer;
 }
 
-.btn-complete:hover {
+.action-stack .btn-complete {
+    background: #8D82F2;
+}
+
+.action-stack .btn-cancel-consult {
+    background: #E5484D;
+}
+
+.action-stack .btn-complete:hover,
+.action-stack .btn-cancel-consult:hover {
     filter: brightness(0.95);
+}
+
+
+/* ---------- CANCEL REASON PANEL ---------- */
+
+.cancel-panel {
+    margin-top: 14px;
+    padding: 12px 14px;
+    background: #FFF5F5;
+    border: 1.5px solid #F2B8BA;
+    border-radius: 10px;
+}
+
+.cancel-label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #5C1919;
+}
+
+.cancel-panel input[type="text"] {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 10px;
+    border: 1.5px solid #D8D6E8;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.cancel-panel-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.btn-cancel-confirm {
+    min-height: 34px;
+    padding: 0 14px;
+    background: #E5484D;
+    color: #fff;
+    border: 2px solid #1E1B4B;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn-cancel-close {
+    min-height: 34px;
+    padding: 0 14px;
+    background: #fff;
+    color: #1E1B4B;
+    border: 1.5px solid #1E1B4B;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
 }
 
 
