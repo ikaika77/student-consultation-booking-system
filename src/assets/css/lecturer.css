@@ -441,37 +441,101 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-
-            padding: 5px 12px;
-            border: 2px solid #1E1B4B;
             border-radius: 999px;
-
-            color: #1E1B4B;
             font-size: 12px;
             font-weight: 800;
             white-space: nowrap;
+            padding: 4px 22px;
+            border-radius: 999px;
+
+            color: #fff;
+            font-size: 12px;
+            font-weight: 800;
         }
 
         .avail {
-            background: #7FE6BF;
+            background: #4cc3b5;
         }
 
         .pending {
-            background: #FFD76A;
+            background: #F5B27A;
         }
 
         .approved {
-            background: #CDBFFF;
+            background: #4CC36B;
         }
 
         .completed {
-            background: #A7F0D6;
+            background: #8B80F0;
         }
 
         .rejected {
-            background: #FF9999;
+            background: #FF6B6B;
         }
 
         .cancelled {
-            background: #D1D5DB;
+            background: #9A98B3;
+        }
+
+        .passed {
+            background: #e5e7eb;
+            color: #6b7280;
+        }
+
+        /* Scrollable Published Slots */
+        .published-slots-scroll {
+            max-height: 450px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        /* Custom scrollbar */
+        .published-slots-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .published-slots-scroll::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .published-slots-scroll::-webkit-scrollbar-thumb {
+            background: #b8c5cc;
+            border-radius: 10px;
+        }
+
+        .published-slots-scroll::-webkit-scrollbar-thumb:hover {
+            background: #8b9ba5;
+        }
+
+        .slot-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            width: 32px;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            border-radius: 6px;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .edit-btn {
+            color: #0369a1;
+        }
+
+        .delete-btn {
+            color: #dc2626;
+        }
+
+        .disabled-btn {
+            color: #9ca3af;
+            cursor: not-allowed;
         }
