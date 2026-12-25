@@ -315,7 +315,7 @@ $slots = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     </p>
 
                 <?php else: ?>
-
+                    <div class="published-slots-scroll">
                     <?php foreach ($slots as $slot): ?>
 
                         <div class="slot">
@@ -347,22 +347,30 @@ $slots = $stmt->fetchAll(PDO::FETCH_ASSOC);
                             </div>
 
                             <?php
-                                // Determine the status displayed in Published Slots
-                                if ($slot['status'] === 'available') {
+                                $slotEndDateTime = strtotime(
+                                    $slot['slot_date'] . ' ' . $slot['end_time']
+                                );
+
+                                $isPast = $slotEndDateTime < time();
+
+                                if ($isPast) {
+                                    $displayStatus = 'Passed';
+                                } elseif ($slot['status'] === 'available') {
                                     $displayStatus = 'Available';
                                 } else {
                                     $displayStatus = $slot['request_status'] ?? 'Booked';
                                 }
+
                                 $statusClass = strtolower($displayStatus);
+                                // Determine the status displayed in Published Slots
                                 if ($statusClass === "available") {
                                     $statusClass = "avail";
                                 }
 
-                            // Only allow deletion of currently available slots
-                            $canManage = (
-                                $displayStatus === 'Available' &&
-                                $slot['status'] === 'available'
-                            );
+                                $canManage = (
+                                    $displayStatus === 'Available' &&
+                                    $slot['status'] === 'available'
+                                );
                             ?>
                             <div class="slot-actions">
                             <span class="chip <?= htmlspecialchars($statusClass) ?>">
@@ -390,7 +398,7 @@ $slots = $stmt->fetchAll(PDO::FETCH_ASSOC);
                         </div>
                     </div>
                     <?php endforeach; ?>
-
+                    </div>
                 <?php endif; ?>
             </section>
 
