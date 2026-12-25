@@ -71,48 +71,79 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 
     // Insert into database if validation passes
-    else {
+   
+// Check for overlapping consultation slots
+else {
 
-        
+    $overlapSql = "SELECT slot_id
+                   FROM consultation_slots
+                   WHERE lecturer_id = :lecturer_id
+                   AND slot_date = :slot_date
+                   AND start_time < :end_time
+                   AND end_time > :start_time
+                   LIMIT 1";
 
-        $sql = "INSERT INTO consultation_slots
-                (lecturer_id, slot_date, start_time, end_time,
-                 consultation_type, location, meeting_link)
-                VALUES
-                (:lecturer_id, :slot_date, :start_time, :end_time,
-                 :consultation_type, :location, :meeting_link)";
+    $overlapStmt = $conn->prepare($overlapSql);
 
-        $stmt = $conn->prepare($sql);
+    $overlapStmt->execute([
+        ':lecturer_id' => $lecturerId,
+        ':slot_date' => $date,
+        ':start_time' => $startTime,
+        ':end_time' => $endTime
+    ]);
 
-        $stmt->execute([
-            ':lecturer_id' => $lecturerId,
-            ':slot_date' => $date,
-            ':start_time' => $startTime,
-            ':end_time' => $endTime,
-            ':consultation_type' => $type,
-            ':location' => $type === "Face-to-Face" ? $location : null,
-            ':meeting_link' => $type === "Online" ? $location : null
-        ]);
+    if ($overlapStmt->fetch()) {
 
-        $_SESSION["success_message"] = "Consultation slot created successfully!";
-        header("Location: create_slots.php");
-        exit;
+        $message = "This consultation slot overlaps with an existing slot.";
+        $success = false;
+
+    } else {
+
+            // Insert new consultation slot
+            $sql = "INSERT INTO consultation_slots
+                    (lecturer_id, slot_date, start_time, end_time,
+                    consultation_type, location, meeting_link)
+                    VALUES
+                    (:lecturer_id, :slot_date, :start_time, :end_time,
+                    :consultation_type, :location, :meeting_link)";
+
+            $stmt = $conn->prepare($sql);
+
+            $stmt->execute([
+                ':lecturer_id' => $lecturerId,
+                ':slot_date' => $date,
+                ':start_time' => $startTime,
+                ':end_time' => $endTime,
+                ':consultation_type' => $type,
+                ':location' => $type === "Face-to-Face" ? $location : null,
+                ':meeting_link' => $type === "Online" ? $location : null
+            ]);
+
+            $_SESSION["success_message"] = "Consultation slot created successfully!";
+            header("Location: create_slots.php");
+            exit;
+        }
     }
 }
 
 // --------FOR MY PUBLISHED SLOTS SECTION--------
-// Retrieve slots for the logged-in lecturer
+// Retrieve slots and their latest consultation request
 $sql = "SELECT
             consultation_slots.*,
-            ConsultationRequests.status AS request_status
+            (
+                SELECT ConsultationRequests.status
+                FROM ConsultationRequests
+                WHERE ConsultationRequests.slot_id = consultation_slots.slot_id
+                ORDER BY ConsultationRequests.created_at DESC,
+                         ConsultationRequests.request_id DESC
+                LIMIT 1
+            ) AS request_status
         FROM consultation_slots
-        LEFT JOIN ConsultationRequests
-            ON consultation_slots.slot_id = ConsultationRequests.slot_id
         WHERE consultation_slots.lecturer_id = :lecturer_id
         ORDER BY consultation_slots.slot_date, consultation_slots.start_time";
+
 $stmt = $conn->prepare($sql);
 $stmt->execute([':lecturer_id' => $lecturerId]);
-// stores all retrieved slots in $slots
 $slots = $stmt->fetchAll(PDO::FETCH_ASSOC);
 ?>
 
@@ -316,45 +347,46 @@ $slots = $stmt->fetchAll(PDO::FETCH_ASSOC);
                             </div>
 
                             <?php
-                                $displayStatus = $slot['request_status'] ?? 'Available';
+                                // Determine the status displayed in Published Slots
+                                if ($slot['status'] === 'available') {
+                                    $displayStatus = 'Available';
+                                } else {
+                                    $displayStatus = $slot['request_status'] ?? 'Booked';
+                                }
                                 $statusClass = strtolower($displayStatus);
                                 if ($statusClass === "available") {
                                     $statusClass = "avail";
                                 }
 
-                                // Determine whether lect can edit or delete
-                                $canManage = in_array($displayStatus, [
-                                    'Available', 'Rejected', 'Cancelled'
-                                    ]);
+                            // Only allow deletion of currently available slots
+                            $canManage = (
+                                $displayStatus === 'Available' &&
+                                $slot['status'] === 'available'
+                            );
                             ?>
                             <div class="slot-actions">
                             <span class="chip <?= htmlspecialchars($statusClass) ?>">
                                     <?= htmlspecialchars($displayStatus) ?>
                             </span>
-                            <!-- EDIT BUTTON -->
-                                <?php if ($canManage): ?>
-                                <!-- EDIT BUTTON -->
-                                <a href="edit_slot.php?slot_id=<?= urlencode($slot['slot_id']) ?>"
-                                class="icon-btn edit-btn"
-                                title="Edit slot"
-                                aria-label="Edit slot">
-                                    <i class="fa-solid fa-pen"></i>
-                                </a>
+                            <?php if ($canManage): ?>
 
                                 <!-- DELETE BUTTON -->
-                                <button type="button" 
-                                class="icon-btn delete-btn"
-                                title="Delete slot"
-                                aria-label="Delete slot"
-                                onclick="deleteSlot(<?= (int)$slot['slot_id'] ?>)">
+                                <button type="button"
+                                        class="icon-btn delete-btn"
+                                        title="Delete slot"
+                                        aria-label="Delete slot"
+                                        onclick="deleteSlot(<?= (int)$slot['slot_id'] ?>)">
                                     <i class="fa-solid fa-trash"></i>
                                 </button>
-                                <?php else: ?>
-                                    <span class="icon-btn disabled-btn"
-                                    title="This slot cannot be edited or deleted">
+
+                            <?php else: ?>
+
+                                <!-- LOCKED SLOT -->
+                                <span class="icon-btn disabled-btn"
+                                    title="This slot cannot be deleted">
                                     <i class="fa-solid fa-lock"></i>
                                 </span>
-                                <?php endif; ?>
+                            <?php endif; ?>
                         </div>
                     </div>
                     <?php endforeach; ?>
@@ -367,7 +399,6 @@ $slots = $stmt->fetchAll(PDO::FETCH_ASSOC);
     </main>
 
 </div>
-
 
 <!-- JAVASCRIPT -->
 <script>
@@ -447,7 +478,7 @@ function deleteSlot(slotId) {
     .catch(error => {
         console.error("Error:", error);
         alert("Something went wrong. Please try again.");
-    });
+    })
 }
 </script>
 
