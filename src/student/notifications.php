@@ -178,7 +178,7 @@ foreach ($notifications as $n) {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>ConsultSync - Student Notifications</title>
     <link rel="stylesheet" href="../assets/css/student.css">
-    <link rel="stylesheet" href="../assets/css/notifications.css">
+    <link rel="stylesheet" href="../assets/css/notifications.css?v=2">
 </head>
 
 <body>
@@ -236,12 +236,19 @@ foreach ($notifications as $n) {
                         $msg      = (string)$item["message"];
                         $msgLower = strtolower($msg);
 
-                        if (strpos($msgLower, "approved") !== false || strpos($msgLower, "completed") !== false) {
-                            $iconClass = "approved";
-                            $iconChar  = "✓";
-                        } elseif (strpos($msgLower, "rejected") !== false || strpos($msgLower, "cancelled") !== false) {
+                        if (
+                            strpos($msgLower, "rejected") !== false
+                            || strpos($msgLower, "cancelled") !== false
+                            || strpos($msgLower, "canceled") !== false
+                        ) {
                             $iconClass = "rejected";
                             $iconChar  = "✕";
+                        } elseif (
+                            strpos($msgLower, "approved") !== false
+                            || strpos($msgLower, "completed") !== false
+                        ) {
+                            $iconClass = "approved";
+                            $iconChar  = "✓";
                         } else {
                             $iconClass = "submitted";
                             $iconChar  = "!";
