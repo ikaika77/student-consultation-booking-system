@@ -52,6 +52,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $success = false;
     }
 
+    // 4. Added server-side consultation type validation
+    elseif (!in_array($type, ["Face-to-Face", "Online"], true)) {
+        $message = "Please select a valid consultation type.";
+        $success = false;
+    }
+
     // Validate consultation date
     elseif ($date < $today) {
         $message = "Consultation date cannot be in the past.";
